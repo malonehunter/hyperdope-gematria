@@ -134,6 +134,7 @@ $(document).ready(function(){
 	// Click/tap on table cells to minimize (not on interactive elements)
 	$("body").on("click", "#QueryTable td, #QueryTable th", function (e) {
 		if ($(e.target).is("input, button, a, select")) return;
+		if ($(e.target).closest("td.hPQ").length) return; // a match phrase: the click adds it to the History Table, the matches stay open
 		// Don't minimize if the user is selecting/copying text from the cell
 		if (window.getSelection && window.getSelection().toString().length > 0) return;
 		if (!$("#queryArea").hasClass("minimizeQuery")) {
@@ -690,18 +691,21 @@ $(document).ready(function(){
 		}
 	});
 
-	// Ctrl + Click on phrase in query table
+	// Click on phrase in query table: a plain click adds it to the History Table as Enter would, leaving the open matches
+	// and the phrase box untouched (owner 2026-11-07: find matches and add the ones you like to the list while scrolling);
+	// Ctrl + Left Click also loads it into the phrase box (as before)
 	$("body").on("click", ".hPQ", function (e) {
+		var ii = $(this).data("ind") // get phrase index
+		var phr = (encodingMenuOpened) ? queryResult[ii] : queryResult[ii][1] // phrase[1]
 		if (ctrlIsPressed) { // Ctrl + Left Click - select phrase and load into phrase box
-			var ii = $(this).data("ind") // get phrase index
-			var phr = (encodingMenuOpened) ? queryResult[ii] : queryResult[ii][1] // phrase[1]
 			document.getElementById("phraseBox").value = phr; // insert into search box
 			updateWordBreakdown() // update breakdown for current phrase
 			updateEnabledCipherTable() // update enabled cipher values
 			document.getElementById("queryPosInput").focus(); // focus input
-			if (!optNewPhrasesGoFirst) { addPhraseToHistory(phr, true) } // enter as single phrase
-			else { addPhraseToHistoryUnshift(phr, true) } // insert in the beginning
 		}
+		if (!optNewPhrasesGoFirst) { addPhraseToHistory(phr, true) } // enter as single phrase
+		else { addPhraseToHistoryUnshift(phr, true) } // insert in the beginning
+		$(this).addClass("listed") // ticked until the table redraws, which derives it from the history again
 	});
 	
 });

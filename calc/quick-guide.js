@@ -120,6 +120,7 @@ function displayQuickstartGuide() {
 
 	o += '<li>Drag the bottom-right corner of the <span class="qgBold">Query Table</span> to resize it<br><span class="qgNote">Hint: Extend the table in case if long phrases do not fit on one line</span></li>'
 
+	o += '<li><span class="qgBold">"Left Click"</span> on phrase - add it to the <span class="qgBold">History Table</span> (as "Enter" would; the matches stay open and listed phrases are ticked)</li>'
 	o += '<li><span class="qgBold">"Ctrl + Left Click"</span> on phrase - load phrase from <span class="qgBold">Query Table</span> into <span class="qgBold">Phrase Box</span> and add it to <span class="qgBold">History Table</span></li>'
 
 	o += '<li><span class="qgBold">"Left Click"</span> on button in the top right corner to temporarily minimize the table if it obstructs the interface (left click again to bring the table back)<br><span class="qgNote">Hint: You can zoom the page out if too many ciphers are active</span></ul>'

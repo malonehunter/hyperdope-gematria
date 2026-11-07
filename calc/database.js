@@ -364,7 +364,8 @@ function updateDatabaseQueryTable(stPos = 0, dItems, scrollBarEvent = false) { /
 			dispPhrase = (encodingMenuOpened) ? escHtml(queryResult[x]) : escHtml(queryResult[x][1])
 		}
 		var fullPhrase = (encodingMenuOpened) ? queryResult[x] : queryResult[x][1]
-		ms += '<tr><td class="hPQ" data-ind="'+x+'" title="'+escHtml(fullPhrase)+'">' + dispPhrase + '</td>' // phrase at index 1 (title + body both escaped)
+		var listed = (sHistory.indexOf(fullPhrase) > -1) ? ' listed' : '' // already in the History Table (a click on a match adds it)
+		ms += '<tr><td class="hPQ' + listed + '" data-ind="'+x+'" title="'+escHtml(fullPhrase)+'">' + dispPhrase + '</td>' // phrase at index 1 (title + body both escaped)
 
 		valPos = 2 // reset position for new phrase
 		for (y = 0; y < gemArrCiph.length; y++) { // gemArrCiph contains indices of ciphers used for query

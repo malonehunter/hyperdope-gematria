@@ -16,6 +16,10 @@
   phrase box as a number query, matched in the selected cipher (the clicked cipher is not selected); with
   auto-match on, the matches open at once. Number properties moved to a right-click on the number
   (Shift held: the additional set) and a long press on touch devices.
+- **Click a match to list it.** A plain click on a phrase in the query table adds it to the history table,
+  as Enter would, while the matches stay open and the phrase box keeps what it holds: find matches and add the
+  ones you like to the list while scrolling. Listed matches are ticked. Ctrl + click still loads the phrase
+  into the phrase box as well.
 - The phrase box carries a placeholder ("a word or phrase, or a number to find matches"); the quick guide
   describes the number query, the preview and the clicks.
 

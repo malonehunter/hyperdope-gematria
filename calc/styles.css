@@ -848,6 +848,7 @@ body {
 }
 .hPQ {
   /* history phrase - query table*/
+  cursor: pointer; /* click: add the phrase to the History Table */
   text-align: right;
   padding: 0em 0.5em 0em 0.5em;
   font-size: 110%;
@@ -860,6 +861,10 @@ body {
   .hPQ {
     max-width: 300px; /* mobile: full-width overlay has room */
   }
+}
+.hPQ.listed::before {
+  content: "\2713\00a0"; /* a tick: this match is in the History Table */
+  opacity: 0.6;
 }
 .mP,
 .mPQ {
