@@ -15,7 +15,17 @@ $(document).ready(function(){
 		updateWordBreakdown();
 	});
 	$("body").on("click", ".phraseGemCiphName", function () {
-		updateWordBreakdown($(this).text(), true);
+		updateWordBreakdown($(this).text(), true); // select: breakdown cipher + where a number query starts (marked pressed)
+		refreshOpenNumberQuery(); // an open number query follows the selection
+	});
+	// Click beside the number in a value cell (the number itself opens number properties): select that cipher and
+	// find matches for the value in it — the phrase box keeps what it holds.
+	$("body").on("click", ".phraseGemValueOdd, .phraseGemValueEven", function (e) {
+		if (e.target.closest(".numProp")) return // the number's own click = number properties
+		var name = this.getAttribute("data-cipher")
+		var span = this.querySelector(".numProp")
+		if (!name || !span) return // blank filler cell
+		queryNumberInCipher(span.textContent.trim(), name)
 	});
 });
 

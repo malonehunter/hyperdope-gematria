@@ -18,7 +18,7 @@ function updateWordBreakdown(impName = breakCipher, impBool = false, chartUpd = 
 	$("#BreakTableContainer").removeClass("hideValue") // unhide breakdown
 	$("#BreakdownDetails").attr("style", "") // reset padding (gematria card)
 
-	if (impBool == true) breakCipher = impName // lock to a specific cipher
+	if (impBool == true) { breakCipher = impName; if (typeof markSelectedCipher === "function") markSelectedCipher() } // lock to a specific cipher (+ mark it pressed in the enabled-ciphers table)
 		
 	if (!optShowCipherChart) $("#ChartSpot").attr("style", "border: none;"); // reset gradient for cipher chart
 	if (enabledCiphCount == 0 || breakCipher == "" && impName == "") {

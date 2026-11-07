@@ -1914,9 +1914,23 @@ function calcCipherNameHeightPx(str) {
   return Math.ceil(tmp + 18); // 20px padding for 100% font
 }
 
+// The SELECTED cipher of the enabled-ciphers table = breakCipher (the breakdown cipher; also where a number
+// query starts). It renders "pressed" (.selectedCipher); this re-marks the cells in place after a click
+// without redrawing the table.
+function markSelectedCipher() {
+  var cells = document.querySelectorAll("#enabledCiphTable .phraseGemCiphName");
+  for (var k = 0; k < cells.length; k++) {
+    if (cells[k].textContent === breakCipher) cells[k].classList.add("selectedCipher");
+    else cells[k].classList.remove("selectedCipher");
+  }
+}
+
 function updateEnabledCipherTable() {
   // draws a table with phrase gematria for enabled ciphers (odd/even)
   document.getElementById("enabledCiphTable").innerHTML = ""; // clear previous table
+  var selCls = function (k) { return cipherList[k].cipherName === breakCipher ? " selectedCipher" : ""; }; // the pressed cipher
+  var SEL_TITLE = "select cipher: word breakdown, and where a number query matches";
+  var VAL_TITLE = "click beside the number to find matches for this value in this cipher (the number itself opens number properties)";
 
   prevCiphIndex = -1; // reset cipher selection
   updateEnabledCipherCount(); // get number of enabled ciphers
@@ -1971,18 +1985,18 @@ function updateEnabledCipherTable() {
         if (odd_col) {
           // odd column, "cipher name - value"
           o +=
-            '<td class="phraseGemCiphName" style="' +
+            '<td class="phraseGemCiphName' + selCls(i) + '" title="' + SEL_TITLE + '" style="' +
             cur_col +
             '">' +
             escHtml(cipherList[i].cipherName) +
             "</td>";
           // o += '<td class="phraseGemValueOdd" style="'+cur_col+'">'+cipherList[i].calcGematria(phr)+'</td>'
           o +=
-            '<td class="phraseGemValueOdd" style="' +
+            '<td class="phraseGemValueOdd" data-cipher="' + escHtml(cipherList[i].cipherName) + '" title="' + VAL_TITLE + '" style="' +
             cur_col +
             '"><span class="numProp">' +
             cipherList[i].calcGematria(phr) +
-            "<span></td>";
+            "</span></td>";
           ciph_in_row++;
           odd_col = false;
           //console.log(cipherList[i].cipherName+": odd")
@@ -1990,13 +2004,13 @@ function updateEnabledCipherTable() {
           // even column, "value - cipher name"
           // o += '<td class="phraseGemValueEven" style="'+cur_col+'">'+cipherList[i].calcGematria(phr)+'</td>'
           o +=
-            '<td class="phraseGemValueEven" style="' +
+            '<td class="phraseGemValueEven" data-cipher="' + escHtml(cipherList[i].cipherName) + '" title="' + VAL_TITLE + '" style="' +
             cur_col +
             '"><span class="numProp">' +
             cipherList[i].calcGematria(phr) +
-            "<span></td>";
+            "</span></td>";
           o +=
-            '<td class="phraseGemCiphName" style="' +
+            '<td class="phraseGemCiphName' + selCls(i) + '" title="' + SEL_TITLE + '" style="' +
             cur_col +
             '">' +
             escHtml(cipherList[i].cipherName) +

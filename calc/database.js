@@ -32,16 +32,22 @@ function queryDatabase() {
 
 	numericalMode = NumberArray() // boolean
 
+	// Numbers go to the SELECTED cipher (the one pressed in the enabled-ciphers table = breakCipher) and on
+	// from there in table order: "74" matches 74 in the selected cipher; "74 47" = the selected cipher 74
+	// AND the next enabled cipher 47. Enabled ciphers before the selected one get "-" (no value).
 	var num_index = 0 // numerical array
+	var numStart = selectedCipherIndex() // the first cipher that takes a number
+	var numAssigning = false
 	for (i = 0; i < cipherList.length; i++) {
 		if (cipherList[i].enabled) {
+			if (i === numStart) numAssigning = true
 			if (!numericalMode) {
 				val = cipherList[i].calcGematria(sVal())
 				// if (val == 0) val = "n/a"
 				gemArr.push(val) // value for current phrase in each enabled cipher
 			} else { // numerical mode
-				if (num_index < pArr.length) { gemArr.push(pArr[num_index]); num_index++ } // assign first number to first enabled cipher
-				else { gemArr.push('-') } // if more ciphers than numbers push zero
+				if (numAssigning && num_index < pArr.length) { gemArr.push(pArr[num_index]); num_index++ } // one number per cipher, from the selected one on
+				else { gemArr.push('-') } // before the selected cipher, or more ciphers than numbers
 			}
 			gemArrCiph.push(i) // corresponding cipher index
 		}
@@ -99,6 +105,48 @@ function refreshOpenQuery() {
 		_refreshingQuery = false
 	}
 	if (savedFilter) searchBarDBQuery(savedFilter) // re-apply the filter over the fresh matches
+}
+
+function selectedCipherIndex() {
+	// Where a number query starts: the selected (pressed) cipher of the enabled-ciphers table, which is the
+	// breakdown cipher (breakCipher) — or the first enabled cipher when that one is not enabled.
+	var first = -1
+	for (var i = 0; i < cipherList.length; i++) {
+		if (!cipherList[i].enabled) continue
+		if (first === -1) first = i
+		if (cipherList[i].cipherName === breakCipher) return i
+	}
+	return first
+}
+
+function isNumberQuery(str) { // true when every space-separated token is a number (the query's numerical mode)
+	var t = String(str).trim().split(" ")
+	if (t[0] === "") return false
+	for (var i = 0; i < t.length; i++) if (isNaN(t[i])) return false
+	return true
+}
+
+function refreshOpenNumberQuery() {
+	// After the selected cipher changes: an OPEN number query follows it (a word query does not depend on it)
+	if (isNumberQuery(lastQueryPhrase)) refreshOpenQuery()
+}
+
+function queryNumberInCipher(num, cipherName) {
+	// The value-cell shortcut: select that cipher (breakdown + number target) and find the value in it, leaving
+	// the phrase box as it is (the box is pointed at the number only while the query runs, as refreshOpenQuery does).
+	if (!isNumberQuery(num)) return
+	var found = false
+	for (var i = 0; i < cipherList.length; i++) if (cipherList[i].cipherName === cipherName && cipherList[i].enabled) { found = true; break }
+	if (!found) return
+	updateWordBreakdown(cipherName, true) // lock the selection (marks the pressed cell)
+	var box = document.getElementById("phraseBox")
+	var savedInput = box.value
+	try {
+		box.value = String(num).trim()
+		queryDatabase()
+	} finally {
+		box.value = savedInput // restore silently (direct assignment fires no input event)
+	}
 }
 
 function clearDatabaseQueryTable() {

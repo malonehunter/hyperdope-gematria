@@ -397,6 +397,7 @@ body {
 }
 .phraseGemValueOdd,
 .phraseGemValueEven {
+  cursor: pointer; /* beside the number: find matches for this value in this cipher */
   font-size: 180%;
   text-align: center;
   min-width: 80px;
@@ -412,6 +413,20 @@ body {
   max-width: 115px; /* 110px */
   height: 32px;
   cursor: pointer;
+  position: relative; /* anchors the .selectedCipher tint */
+}
+/* the selected (pressed) cipher: the word breakdown's cipher, and where a number query matches */
+.phraseGemCiphName.selectedCipher {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 0 0 1px currentColor;
+  font-weight: 700;
+}
+.phraseGemCiphName.selectedCipher::before {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background-color: currentColor; /* the cipher's own colour, tinted */
+  opacity: 0.22;
+  pointer-events: none;
 }
 .phraseGemCiphNameBlank {
   padding: 0.2em 0.5em;
