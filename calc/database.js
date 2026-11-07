@@ -32,22 +32,18 @@ function queryDatabase() {
 
 	numericalMode = NumberArray() // boolean
 
-	// Numbers go to the SELECTED cipher (the one pressed in the enabled-ciphers table = breakCipher) and on
-	// from there in table order: "74" matches 74 in the selected cipher; "74 47" = the selected cipher 74
-	// AND the next enabled cipher 47. Enabled ciphers before the selected one get "-" (no value).
-	var num_index = 0 // numerical array
-	var numStart = selectedCipherIndex() // the first cipher that takes a number
-	var numAssigning = false
+	// Numbers go where numberQueryPlan() puts them: the SELECTED cipher (pressed in the enabled-ciphers table =
+	// breakCipher) first, then on in table order, wrapping to the top — "74" matches 74 in the selected cipher;
+	// "74 47" = the selected cipher 74 AND the next enabled cipher 47. The live strip previews the same plan.
+	var numPlan = numericalMode ? numberQueryPlan(sVal()) : null
 	for (i = 0; i < cipherList.length; i++) {
 		if (cipherList[i].enabled) {
-			if (i === numStart) numAssigning = true
 			if (!numericalMode) {
 				val = cipherList[i].calcGematria(sVal())
 				// if (val == 0) val = "n/a"
 				gemArr.push(val) // value for current phrase in each enabled cipher
 			} else { // numerical mode
-				if (numAssigning && num_index < pArr.length) { gemArr.push(pArr[num_index]); num_index++ } // one number per cipher, from the selected one on
-				else { gemArr.push('-') } // before the selected cipher, or more ciphers than numbers
+				gemArr.push(numPlan[i] === null ? '-' : numPlan[i]) // the cipher's number, or '-' when it takes none
 			}
 			gemArrCiph.push(i) // corresponding cipher index
 		}
@@ -119,11 +115,32 @@ function selectedCipherIndex() {
 	return first
 }
 
-function isNumberQuery(str) { // true when every space-separated token is a number (the query's numerical mode)
+function numberTokens(str) {
+	// The numbers of a number query (every space-separated token a number, read as NumberArray() reads them), or
+	// null when the string is not one. The live strip and the query both go through this, so they cannot disagree.
 	var t = String(str).trim().split(" ")
-	if (t[0] === "") return false
-	for (var i = 0; i < t.length; i++) if (isNaN(t[i])) return false
-	return true
+	if (t[0] === "") return null
+	for (var i = 0; i < t.length; i++) { if (isNaN(t[i])) return null; t[i] = Number(t[i]) }
+	return t
+}
+
+function isNumberQuery(str) { return numberTokens(str) !== null } // the query's numerical mode
+
+function numberQueryPlan(str) {
+	// Where each number of a number query goes — ONE rule for the live strip (its preview) and the query itself:
+	// number k goes to the k-th enabled cipher counted from the selected (pressed) one, wrapping to the top of the
+	// table; numbers beyond the enabled ciphers are dropped. Returns an array aligned to cipherList: the number, or
+	// null for a cipher that takes none (every entry null when str is not a number query).
+	var plan = []
+	for (var i = 0; i < cipherList.length; i++) plan.push(null)
+	var tokens = numberTokens(str)
+	var start = selectedCipherIndex()
+	if (tokens === null || start < 0) return plan
+	var order = [] // the enabled ciphers, the selected one first
+	for (var j = start; j < cipherList.length; j++) if (cipherList[j].enabled) order.push(j)
+	for (var k = 0; k < start; k++) if (cipherList[k].enabled) order.push(k)
+	for (var n = 0; n < tokens.length && n < order.length; n++) plan[order[n]] = tokens[n]
+	return plan
 }
 
 function refreshOpenNumberQuery() {
@@ -131,21 +148,19 @@ function refreshOpenNumberQuery() {
 	if (isNumberQuery(lastQueryPhrase)) refreshOpenQuery()
 }
 
-function queryNumberInCipher(num, cipherName) {
-	// The value-cell shortcut: select that cipher (breakdown + number target) and find the value in it, leaving
-	// the phrase box as it is (the box is pointed at the number only while the query runs, as refreshOpenQuery does).
-	if (!isNumberQuery(num)) return
-	var found = false
-	for (var i = 0; i < cipherList.length; i++) if (cipherList[i].cipherName === cipherName && cipherList[i].enabled) { found = true; break }
-	if (!found) return
-	updateWordBreakdown(cipherName, true) // lock the selection (marks the pressed cell)
+function putNumberInBox(num) {
+	// The value-cell click (the number or its cell): the number becomes the phrase box's number query — matched in
+	// the SELECTED cipher; the clicked cipher is NOT selected (owner 2026-11-07) — exactly as if typed, so the strip
+	// previews where it goes. With auto-match on the matches open at once through the Query button (the page's own
+	// wiring of it, URL sync included); with it off the number waits in the box for Enter / Query.
+	num = String(num).trim()
+	if (!isNumberQuery(num)) return // a dash or a blank cell carries no number
 	var box = document.getElementById("phraseBox")
-	var savedInput = box.value
-	try {
-		box.value = String(num).trim()
-		queryDatabase()
-	} finally {
-		box.value = savedInput // restore silently (direct assignment fires no input event)
+	box.value = num
+	box.dispatchEvent(new Event("input", { bubbles: true })) // the strip + breakdown, as typing shows them
+	if (autoMatchEnabled && (userDB.length > 0 || userDBlive.length > 0)) {
+		var btn = document.getElementById("queryDBbtn")
+		if (btn) btn.click(); else queryDatabase()
 	}
 }
 

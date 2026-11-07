@@ -397,7 +397,8 @@ body {
 }
 .phraseGemValueOdd,
 .phraseGemValueEven {
-  cursor: pointer; /* beside the number: find matches for this value in this cipher */
+  cursor: pointer; /* click: the number goes into the phrase box (matched in the selected cipher) */
+  -webkit-touch-callout: none; /* a long-press opens number properties, not the callout */
   font-size: 180%;
   text-align: center;
   min-width: 80px;
@@ -1297,7 +1298,10 @@ body {
 /* ########################################## */
 
 .numProp {
-  cursor: pointer;
+  cursor: pointer; /* click: the number goes into the phrase box; right-click / long-press: number properties */
+}
+.numNone {
+  opacity: 0.35; /* a number query in the box: this cipher takes none of its numbers */
 }
 .numPropTooltip {
   max-width: 350px;

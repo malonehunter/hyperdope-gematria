@@ -6,13 +6,18 @@
 - **A selected cipher drives the number query.** The enabled-ciphers table now has one selected cipher,
   shown pressed in its own colour. It is the word-breakdown cipher (a click on a cipher name selects it, as
   before) and it is where a number query matches: type `74` to find database phrases with that value in the
-  selected cipher; `74 47` matches the selected cipher and the next enabled one. Before, numbers always went to
-  the first enabled cipher. An open number query follows a new selection in place.
-- **Click beside a value to find it.** A click on a value cell of the enabled-ciphers table (beside the
-  number; the number itself still opens number properties) selects that cipher and finds database phrases
-  with that value in it, leaving the phrase box as it is.
+  selected cipher; `74 47` matches the selected cipher and the next enabled one (numbers past the last
+  cipher wrap to the top of the table). Before, numbers always went to the first enabled cipher. An open
+  number query follows a new selection in place.
+- **The enabled-ciphers table previews a number query.** While the phrase box holds a number, each
+  cipher shows the number the query will match in it (the selected cipher first) or a dash, instead of
+  the cipher value of the digits, which is not what Enter matches.
+- **Click a value to query it.** A click on a value in the enabled-ciphers table puts that number in the
+  phrase box as a number query, matched in the selected cipher (the clicked cipher is not selected); with
+  auto-match on, the matches open at once. Number properties moved to a right-click on the number
+  (Shift held: the additional set) and a long press on touch devices.
 - The phrase box carries a placeholder ("a word or phrase, or a number to find matches"); the quick guide
-  describes the number query and the two clicks.
+  describes the number query, the preview and the clicks.
 
 ### Fixed
 - **The stored defaults follow the configured default loadout.** The calculator keeps a snapshot of

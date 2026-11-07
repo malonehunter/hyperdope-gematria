@@ -18,14 +18,14 @@ $(document).ready(function(){
 		updateWordBreakdown($(this).text(), true); // select: breakdown cipher + where a number query starts (marked pressed)
 		refreshOpenNumberQuery(); // an open number query follows the selection
 	});
-	// Click beside the number in a value cell (the number itself opens number properties): select that cipher and
-	// find matches for the value in it — the phrase box keeps what it holds.
-	$("body").on("click", ".phraseGemValueOdd, .phraseGemValueEven", function (e) {
-		if (e.target.closest(".numProp")) return // the number's own click = number properties
-		var name = this.getAttribute("data-cipher")
+	// Click a value (the number or its cell): the number goes into the phrase box as a number query — matched in the
+	// SELECTED cipher, the clicked one is not selected — and with auto-match on the matches open (owner 2026-11-07).
+	// Number properties: right-click / long-press on the number (the num-prop bindings below).
+	$("body").on("click", ".phraseGemValueOdd, .phraseGemValueEven", function () {
+		if (numLongPressed) { numLongPressed = false; return } // the click that follows a long-press (touch)
 		var span = this.querySelector(".numProp")
-		if (!name || !span) return // blank filler cell
-		queryNumberInCipher(span.textContent.trim(), name)
+		if (!span) return // a blank filler cell, or a dash (no number)
+		putNumberInBox(span.textContent.trim())
 	});
 });
 
@@ -709,6 +709,7 @@ $(document).ready(function(){
 // ==================================================================
 // num-prop.js - prime sieve variables stored separately
 var primeNums; var triangularNums; var fibonacciNums; var starNums;
+var numLongPressed = false // a long-press on a strip number (touch) opened number properties: swallow the click that follows
 
 // ======================= Number Properties ========================
 
@@ -794,7 +795,26 @@ $(document).ready(function() {
 		return false; // no context menu
 	};
 
-	$("body").on("click", ".numProp", showTooltipClick);
-	$("body").on("contextmenu", ".numProp", showTooltipClickAlt);
+	// A strip number: right-click = number properties (Shift held = the additional set); the plain click puts the number
+	// in the phrase box (the value-cell handler above). Ctrl / Shift + mouse-over as before.
+	var showTooltipContext = function(event) {
+		if (shiftIsPressed) return showTooltipClickAlt.call(this, event)
+		showTooltipClick.call(this, event)
+		return false // no context menu
+	};
+	$("body").on("contextmenu", ".numProp", showTooltipContext);
+	// Touch: a long-press (500 ms, finger still) on a strip number opens number properties; the click that follows is swallowed
+	var pressTimer = null
+	$("body").on("touchstart", ".numProp", function(event) {
+		var el = this, t = event.originalEvent.touches[0]
+		var at = { pageX: t.pageX, pageY: t.pageY } // changeTooltipPosition reads pageX / pageY
+		clearTimeout(pressTimer)
+		pressTimer = setTimeout(function() { numLongPressed = true; showTooltipClick.call(el, at) }, 500)
+	});
+	$("body").on("touchmove", ".numProp", function() { clearTimeout(pressTimer) });
+	$("body").on("touchend touchcancel", ".numProp", function() {
+		clearTimeout(pressTimer)
+		setTimeout(function() { numLongPressed = false }, 350) // the click (if any) lands well inside this
+	});
 
 });

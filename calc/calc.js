@@ -1930,7 +1930,8 @@ function updateEnabledCipherTable() {
   document.getElementById("enabledCiphTable").innerHTML = ""; // clear previous table
   var selCls = function (k) { return cipherList[k].cipherName === breakCipher ? " selectedCipher" : ""; }; // the pressed cipher
   var SEL_TITLE = "select cipher: word breakdown, and where a number query matches";
-  var VAL_TITLE = "click beside the number to find matches for this value in this cipher (the number itself opens number properties)";
+  var VAL_TITLE = "click: put this number in the box and find its matches in the selected cipher (right-click or long-press: number properties)";
+  var NONE_TITLE = "no number of this query goes to this cipher (numbers go one per cipher from the selected one on)";
 
   prevCiphIndex = -1; // reset cipher selection
   updateEnabledCipherCount(); // get number of enabled ciphers
@@ -1939,6 +1940,15 @@ function updateEnabledCipherTable() {
 
   phr = sVal(); // grab current phrase
   // if (enabledCiphCount == 0 || phr == "") return // no enabled ciphers, empty phraseBox
+  // A number query previews in the strip: each enabled cipher shows the number the query gives it (the selected one
+  // first) or a dash — not the cipher value of the digits, which is not what Enter would match (owner 2026-11-07).
+  var numPlan = isNumberQuery(phr) ? numberQueryPlan(phr) : null;
+  var vc; // the current value cell
+  var valCell = function (k) {
+    if (numPlan === null) return { html: '<span class="numProp">' + cipherList[k].calcGematria(phr) + "</span>", title: VAL_TITLE };
+    if (numPlan[k] === null) return { html: '<span class="numNone">&ndash;</span>', title: NONE_TITLE };
+    return { html: '<span class="numProp">' + numPlan[k] + "</span>", title: VAL_TITLE };
+  };
 
   var result_columns = enabledCiphColumns;
   if (enabledCiphCount <= enabledCiphColumns) {
@@ -1991,24 +2001,22 @@ function updateEnabledCipherTable() {
             escHtml(cipherList[i].cipherName) +
             "</td>";
           // o += '<td class="phraseGemValueOdd" style="'+cur_col+'">'+cipherList[i].calcGematria(phr)+'</td>'
+          vc = valCell(i);
           o +=
-            '<td class="phraseGemValueOdd" data-cipher="' + escHtml(cipherList[i].cipherName) + '" title="' + VAL_TITLE + '" style="' +
+            '<td class="phraseGemValueOdd" data-cipher="' + escHtml(cipherList[i].cipherName) + '" title="' + vc.title + '" style="' +
             cur_col +
-            '"><span class="numProp">' +
-            cipherList[i].calcGematria(phr) +
-            "</span></td>";
+            '">' + vc.html + "</td>";
           ciph_in_row++;
           odd_col = false;
           //console.log(cipherList[i].cipherName+": odd")
         } else if (!odd_col) {
           // even column, "value - cipher name"
           // o += '<td class="phraseGemValueEven" style="'+cur_col+'">'+cipherList[i].calcGematria(phr)+'</td>'
+          vc = valCell(i);
           o +=
-            '<td class="phraseGemValueEven" data-cipher="' + escHtml(cipherList[i].cipherName) + '" title="' + VAL_TITLE + '" style="' +
+            '<td class="phraseGemValueEven" data-cipher="' + escHtml(cipherList[i].cipherName) + '" title="' + vc.title + '" style="' +
             cur_col +
-            '"><span class="numProp">' +
-            cipherList[i].calcGematria(phr) +
-            "</span></td>";
+            '">' + vc.html + "</td>";
           o +=
             '<td class="phraseGemCiphName' + selCls(i) + '" title="' + SEL_TITLE + '" style="' +
             cur_col +
