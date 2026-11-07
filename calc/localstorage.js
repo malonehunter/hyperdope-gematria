@@ -6,17 +6,21 @@ function saveCalcSettingsLocalStorage(saveDef = false) {
 		window.localStorage.setItem('userCalcSettings', calcSetStr);
 		displayCalcNotification("Settings were saved!", 1500)
 	} else {
-		if (window.localStorage.getItem('defCalcSettings') === null) {
-			window.localStorage.setItem('defCalcSettings', calcSetStr);
-		}
+		// the defaults snapshot — always overwritten; initCalc() decides when (once per fresh-start load),
+		// so a changed default loadout replaces a stale snapshot instead of hiding behind it
+		window.localStorage.setItem('defCalcSettings', calcSetStr);
 	}
 }
 
 function restoreCalcSettingsLocalStorage(silentMode = false) {
-	if (window.localStorage.getItem('userCalcSettings') === null) { 
-		if (window.localStorage.getItem('defCalcSettings').length > 0) {
-			sItem = "defCalcSettings" // restore default settings if no user settings found
-		} else { return }
+	if (window.localStorage.getItem('userCalcSettings') === null) {
+		var defSet = window.localStorage.getItem('defCalcSettings') // restore default settings if no user settings found
+		if (defSet === null || defSet.length === 0) return // nothing stored (e.g. Load right after a Reset cleared localStorage)
+		sItem = "defCalcSettings"
+		// restoring the defaults puts the page back in the fresh-start regime: the config default loadout
+		// (CALC_CONFIG.defaultEnabledCiphers) applies in initCalc() even when the snapshot predates it,
+		// and the snapshot is refreshed
+		runOnceRestoreCalcSet = true
 	} else {
 		sItem = "userCalcSettings" // restore user settings
 	}

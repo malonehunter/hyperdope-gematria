@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.6.2
+
+### Fixed
+- **The stored defaults follow the configured default loadout.** The calculator keeps a snapshot of
+  its default settings in localStorage (what *Load* restores when nothing was saved). It was written
+  once and never refreshed, so a site that changed `defaultEnabledCiphers` in `config.js` kept
+  restoring the old loadout for a returning visitor who pressed *Reset* then *Load*. The snapshot is
+  now rewritten on every fresh-start load, restoring the defaults re-applies the configured loadout,
+  and *Load* with nothing stored (right after a *Reset* that cleared localStorage) is a no-op instead
+  of a console error. Saved selections are untouched.
+
+### Changed
+- **Lite db gains Based Atlanteanism** (`LITE_CIPHERS` in `tools/generate_db_json.py`): the
+  first-paint set is the 16 Curated ciphers plus Based Atlanteanism, so a site that lists it in
+  `defaultEnabledCiphers` matches instantly. `db_lite.json` is regenerated (Release assets rebuilt);
+  bump `databaseVersion` in your `config.js` when you rebuild the db.
+
 ## v2.6.1
 
 ### Security

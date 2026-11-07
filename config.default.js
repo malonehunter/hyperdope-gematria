@@ -49,7 +49,8 @@ var CALC_CONFIG = {
 
   // Ciphers enabled by default on first load + "reset to defaults". Overrides the
   // enabled:true flags in ciphers.js. Empty => use ciphers.js defaults (classic 4).
-  // Names must match ciphers.js exactly. Example:
+  // Names must match ciphers.js exactly; keep every name in the lite db
+  // (tools/generate_db_json.py LITE_CIPHERS) so it matches at first paint. Example:
   // defaultEnabledCiphers: ["Ordinal", "Reduction", "Reverse Ordinal", "Reverse Reduction"],
   defaultEnabledCiphers: [],
 

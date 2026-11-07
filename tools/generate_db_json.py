@@ -18,13 +18,15 @@ from pathlib import Path
 
 from all_ciphers import get_ciphers, compute_value
 
-# Lite db.json cipher subset for progressive first-paint. MUST stay in sync with
-# production config.js `recommendedCiphers` (the 16-cipher "Curated" set).
+# Lite db.json cipher subset for progressive first-paint. MUST contain every name in
+# config.js `defaultEnabledCiphers` and `recommendedCiphers` (the 16-cipher "Curated" set),
+# so the first-load and Curated loadouts match before the full db streams in.
 LITE_CIPHERS = [
     "Ordinal", "Reduction", "Reverse Ordinal", "Reverse Reduction",
     "Standard", "Latin (Jewish)", "English Sumerian", "Satanic Gematria",
     "Bacon Simple", "Septenary", "Chaldean (Cheiro)", "Primes",
     "Alphanumeric Qabbala", "Synx", "Alphanumeric Case Sensitive", "English Qaballa",
+    "Based Atlanteanism",
 ]
 
 

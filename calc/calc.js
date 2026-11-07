@@ -135,6 +135,7 @@ var calcOptionsArr = [
 ];
 
 var runOnceRestoreCalcSet = true;
+var defSettingsSnapshotWritten = false; // the localStorage defaults snapshot ("defCalcSettings") is written once per page load
 function initCalc(defSet = false) {
   // run after page has finished loading
   configureCalcInterface(true);
@@ -152,7 +153,15 @@ function initCalc(defSet = false) {
   initCiphers(); // update default ciphers
   createCalcMenus();
   enableDefaultCiphers();
-  saveCalcSettingsLocalStorage(true); // save default settings
+  // Snapshot the defaults into localStorage ("defCalcSettings" — what Load restores when nothing is
+  // saved). Rewritten on every fresh-start page load, so a changed default loadout in config.js
+  // replaces a stale snapshot; never on the saved-settings path (runOnceRestoreCalcSet is false and
+  // this re-entry carries the visitor's own state), and once per load (a cipher file imported later
+  // must not become the defaults).
+  if (runOnceRestoreCalcSet && !defSettingsSnapshotWritten) {
+    defSettingsSnapshotWritten = true;
+    saveCalcSettingsLocalStorage(true);
+  }
   var welcomeMsg = (typeof CALC_CONFIG !== 'undefined' && CALC_CONFIG.welcomeMessage) ? CALC_CONFIG.welcomeMessage : "loading cypher database...";
   showWelcomeMessage(welcomeMsg);
 }
