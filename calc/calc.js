@@ -132,6 +132,8 @@ var calcOptionsArr = [
   '"encDefVowArr"+" = \x27"+String(encPrevVowStr).replace(/,/g,"")+"\x27"',
   '"encDefExcLetArr"+" = \x27"+String(encPrevExcLetStr).replace(/,/g,"")+"\x27"',
   "optImageScale",
+  "breakCipher", // the selected cipher (breakdown + where a number query starts) rides in Save/Load and
+  // Export/Import (owner 2026-11-08); updateTables() falls back when the saved name is not an enabled cipher
 ];
 
 var runOnceRestoreCalcSet = true;
@@ -152,6 +154,15 @@ function initCalc(defSet = false) {
   saveInitialCiphers();
   initCiphers(); // update default ciphers
   createCalcMenus();
+  // The selected cipher on first load (the breakdown cipher = where a number query starts) from config
+  // (CALC_CONFIG.defaultSelectedCipher; empty = the first enabled cipher), in the fresh-start regime only
+  // (runOnceRestoreCalcSet) like the loadout in initCiphers(); on the saved-settings path the saved selection
+  // ("breakCipher" rides in the settings, owner 2026-11-08) stays. updateTables() falls back to the first
+  // enabled cipher when the name is not an enabled cipher.
+  if (runOnceRestoreCalcSet && typeof CALC_CONFIG !== 'undefined' && typeof CALC_CONFIG.defaultSelectedCipher === 'string' && CALC_CONFIG.defaultSelectedCipher !== '') {
+    if (cipherList.some(function (c) { return c.cipherName === CALC_CONFIG.defaultSelectedCipher; })) breakCipher = CALC_CONFIG.defaultSelectedCipher;
+    else console.warn("defaultSelectedCipher: unknown cipher '" + CALC_CONFIG.defaultSelectedCipher + "' (ignored)");
+  }
   enableDefaultCiphers();
   // Snapshot the defaults into localStorage ("defCalcSettings" — what Load restores when nothing is
   // saved). Rewritten on every fresh-start page load, so a changed default loadout in config.js

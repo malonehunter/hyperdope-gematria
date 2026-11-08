@@ -54,6 +54,13 @@ var CALC_CONFIG = {
   // defaultEnabledCiphers: ["Ordinal", "Reduction", "Reverse Ordinal", "Reverse Reduction"],
   defaultEnabledCiphers: [],
 
+  // The cipher selected (pressed) on first load and after "Reset" then "Load": the word-breakdown
+  // cipher and where a number query starts. Empty => the first enabled cipher; a name that is not
+  // an enabled cipher falls back to it. A visitor's own selection is saved with their settings
+  // (Save/Load, Export/Import) and wins over this on their later loads. Example:
+  // defaultSelectedCipher: "Ordinal",
+  defaultSelectedCipher: "",
+
   // Optional "Curated" preset button — a one-click extended loadout. Empty/omitted => no
   // button shown. Keep in sync with the lite db.json (tools/generate_db_json.py LITE_CIPHERS).
   // Example: recommendedCiphers: ["Ordinal", "Reduction", "Alphanumeric Qabbala", ...],

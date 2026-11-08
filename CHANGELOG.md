@@ -20,6 +20,11 @@
   as Enter would, while the matches stay open and the phrase box keeps what it holds: find matches and add the
   ones you like to the list while scrolling. Listed matches are ticked. Ctrl + click still loads the phrase
   into the phrase box as well.
+- **The selected cipher is part of the settings.** *Save*/*Load* and *Export Settings (JS)*/*Import File*
+  carry the selected cipher (`breakCipher` in `calcOptions`), so a returning visitor finds their cipher pressed.
+  A saved name that is not an enabled cipher falls back to the first enabled one. `config.js` gains
+  `defaultSelectedCipher` (empty = the first enabled cipher): the cipher pressed on first load and after
+  *Reset* then *Load*; a saved selection wins over it.
 - The phrase box carries a placeholder ("a word or phrase, or a number to find matches"); the quick guide
   describes the number query, the preview and the clicks.
 
