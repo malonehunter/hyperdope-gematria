@@ -37,6 +37,11 @@
   first-paint set is the 16 Curated ciphers plus Based Atlanteanism, so a site that lists it in
   `defaultEnabledCiphers` matches instantly. `db_lite.json` is regenerated (Release assets rebuilt);
   bump `databaseVersion` in your `config.js` when you rebuild the db.
+- **Alphanumeric Case Sensitive now comes before Synx** in `ciphers.js` (the Alphanumeric family reads
+  Alphanumeric Qabbala, Alphanumeric Case Sensitive, Synx). The enabled-ciphers table and the number
+  query follow `ciphers.js` order, so a loadout that lists both shows them in that order. Ciphers are
+  matched to db.json columns by name, so an existing db.json keeps working; saved settings keep their
+  own cipher order until *Reset*.
 
 ## v2.6.1
 
