@@ -1,6 +1,6 @@
 # Cypher Calculator
 
-A gematria cypher calculator with pre-computed instant matching, a 229k-entry curated word database, full whitelabel support via `config.js`, and a strict Content-Security-Policy out of the box.
+A gematria cypher calculator with pre-computed instant matching, a 234k-entry curated word database, full whitelabel support via `config.js`, and a strict Content-Security-Policy out of the box.
 
 **[Try it live →](https://cypher.hyperdope.com)**
 
@@ -66,7 +66,7 @@ git pull origin master
 
 ## Database
 
-**229,943 curated entries** (Proper-Case normalized) — cleaned, enriched, restored from the original user-search database, and extended with NetVoid's 2026 manual review additions.
+**234,768 curated entries** (Proper-Case normalized) — cleaned, enriched, restored from the original user-search database, extended with NetVoid's 2026 manual review additions, and trimmed of consensus junk (v2.5.1, folded in here with v2.8.0).
 
 - Proper-Case normalization with acronym / Roman-numeral / mixed-case protection (see `tools/normalize_caps.py`), plus +6,421 common words from the original 20K wordlist (v2.3)
 - Specialty sets (Liber AL, Latin, Roman numerals, spelled-out numbers, Illuminati/esoteric terms)
@@ -89,7 +89,7 @@ Append phrases as new lines to `db.txt`. File must start with `CREATE_GEMATRO_DB
 
 ## Features
 
-- 97 ciphers (82 English-applicable + Hebrew, Greek, Arabic, Russian)
+- 185 ciphers — cyphers.news' line-up (NetVoid, 2026-11-29): 135 Latin-alphabet tables as database columns, plus Hebrew, Greek, Arabic, Persian, Armenian, Georgian, Devanagari, Kana, Thai, Cyrillic, Glagolitic, Elder Futhark, and eight symbol-substitution "wheel" ciphers; the Cyphers menu follows her computed order
 - Strict Content-Security-Policy (no inline script): delegated event wiring in `calc/boot.js`; `tools/handlers.py` converts handler syntax both ways
 - Shareable `?q=<phrase>` deep links (the link pauses before Enter)
 - Progressive pre-computed matching (fast lite first paint, full set in the background)
@@ -111,7 +111,7 @@ Append phrases as new lines to `db.txt`. File must start with `CREATE_GEMATRO_DB
 ├── index.html          # Main page
 ├── config.js           # Your config (gitignored)
 ├── config.default.js   # Template — copy to config.js
-├── db.txt              # 229,943-entry matching database (the source of db.json)
+├── db.txt              # 234,768-entry matching database (the source of db.json)
 ├── calc/               # Calculator JS + CSS (boot.js = page wiring + the CSP-safe dispatch)
 ├── docs/               # hosting.md — servers, gzip, the CSP
 ├── tools/              # db generator, handlers.py (syntax converter), ci/e2e.cjs (browser suite)

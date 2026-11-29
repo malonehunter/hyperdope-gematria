@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — v2.8.0 (the cyphers.news line-up; ships with the next database build)
+## v2.8.0
 
 ### Changed
 - **The cipher set, names and categories are cyphers.news' (NetVoid, 2026-11-29).** All 183 of her ciphers plus our Novena
@@ -36,11 +36,22 @@
 - `tools/generate_db_json.py` / `all_ciphers.py`: a text-only parser for the 12-argument definitions (wheel ciphers skipped);
   the lite set follows the renames (Jewish, Archaic Ordinal, Chaldean, Alphanumeric Satanic).
 
+### Database
+- **234,768 entries** (was 229,943): the v2.5.1 trim (Phase A — consensus junk dropped, legacy acronym casing restored, NetVoid's
+  v2 review folded in; live on cypher.hyperdope.com since 2026-09) now ships here too, plus 17 of NetVoid's August 2026 additions
+  (A Simulated World, Beast Gematria Decoder, Beast Pulse Idioms, COVID Vaccine Kill Switch, Follow Your Path, Grand Theft Auto 6,
+  GTA VI Leaked Gameplay, Imaginary Numbers, Leaked On Purpose, Lemurian Atlantis, Masonic Jesuits, MK Ultra Slave, One Eye Symbol,
+  Secret Gematria Code Breaker, The Esoteric Books, Thelema Babalon, Xeno-Lutheranism). `db.txt` stays sorted case-insensitively.
+- **`db.json` has 135 columns** (was 82): every cipher whose table maps a–z, under the new names. ~129 MB raw / ~52 MB gzipped at
+  this entry count; `db_lite.json` keeps 17 columns (the Curated set, renamed). Both are attached to the release.
+
 ### Upgrading
-Replace `calc/`, `index.html`, `tools/` and `config.default.js`. In your `config.js`, rename any of the ciphers above in
+Replace `calc/`, `index.html`, `tools/`, `config.default.js` and `db.txt`; take the new `db.json` + `db_lite.json` from the
+release (or rebuild them: `python3 tools/generate_db_json.py db.txt db.json`) and bump `databaseVersion` in your `config.js`. In
+your `config.js`, rename any of the ciphers above in
 `defaultEnabledCiphers` / `recommendedCiphers` / `customCategories`, and list `defaultEnabledCiphers` in the computed menu
-order (Base-4 first, then CCRU, then Alphanumeric …). Your existing `db.json` keeps working (renamed columns are found under
-their former names); the next release ships a database with all the new ciphers as columns.
+order (Base-4 first, then CCRU, then Alphanumeric …). An older `db.json` keeps working meanwhile (renamed columns are found
+under their former names), but only the new one has the 53 added columns.
 
 ## v2.7.0
 

@@ -4,7 +4,7 @@
 
 The calculator works out of the box in **live mode** — it loads `db.txt` (one phrase per
 line) and computes cipher values on the fly. For **instant matching** (~100ms vs 2–5s per
-query), it can instead load a precomputed `db.json` containing all 82 English-applicable cipher values per entry.
+query), it can instead load a precomputed `db.json` containing all 135 Latin-alphabet cipher values per entry (wheel ciphers and other scripts have no column).
 
 `db.json` is a build artifact derived from `db.txt` + `calc/ciphers.js`. It is not committed
 to the repo (it's large). Two ways to get it:
@@ -19,7 +19,7 @@ to the repo (it's large). Two ways to get it:
    ```
 
    Requires Python 3. Reads cipher definitions from `calc/ciphers.js`, scores every entry in
-   `db.txt` against all 82 English-applicable ciphers, and writes `db.json` and `db_lite.json`.
+   `db.txt` against all 135 Latin-alphabet ciphers, and writes `db.json` and `db_lite.json`.
 
 The calculator auto-detects `db.json` (see `databaseMode` in `config.js`, default `"auto"`):
 it tries `db.json` first and falls back to `db.txt` if absent.

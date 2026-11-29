@@ -51,7 +51,7 @@ var CALC_CONFIG = {
   databaseJsonUrl: "db.json",           // full set — loaded in background
   databaseLiteJsonUrl: "db_lite.json",  // lite set (common ciphers) — loaded first for fast paint
   databaseTxtUrl: "db.txt",
-  databaseVersion: 2,                   // bump on each db.json regen -> cache-busts the db fetch (?v=N)
+  databaseVersion: 3,                   // bump on each db.json regen -> cache-busts the db fetch (?v=N); 3 = the v2.8.0 assets (135 columns)
 
   // --- Defaults ---
   autoMatchDesktop: true,
