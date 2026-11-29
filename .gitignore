@@ -2,3 +2,4 @@ config.js
 db.json
 __pycache__/
 *.pyc
+db_lite.json
