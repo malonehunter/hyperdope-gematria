@@ -307,10 +307,12 @@ function createCiphersMenu() {
 
   o += '<div style="width: 30%; float: left;">';
   for (i = 0; i < cCat.length; i++) {
-    o +=
-      '<input class="intBtn2 ciphCatButton" type="button" value="' +
-      cCat[i] +
-      '">';
+    // a blank gap ahead of these three categories, where cipherCategoryOrder (ciphers.js) moves from the main
+    // branches into the alphabetised group and then into the language group (a fixed trio of names, as on
+    // cyphers.news — simpler and less fragile than inferring the boundary from list position)
+    if (cCat[i] === "Alphanumeric" || cCat[i] === "Alchemology" || cCat[i] === "Languages") o += '<div class="ciphCatDivider"></div>';
+    // the category column is fixed width and the buttons do not wrap: a long name takes a slightly smaller face
+    o += '<input class="intBtn2 ciphCatButton' + (cCat[i].length > 10 ? ' ciphCatLong' : '') + '" type="button" value="' + escHtml(cCat[i]) + '">';
   }
 
   o += "</div>";

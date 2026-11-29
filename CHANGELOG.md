@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased — v2.8.0 (the cyphers.news line-up; ships with the next database build)
+
+### Changed
+- **The cipher set, names and categories are cyphers.news' (NetVoid, 2026-11-29).** 175 of her 183 ciphers (the eight
+  Cryptography "wheel" ciphers wait for the wheel engine) plus our Novena and Angelic Gematria. Renamed: Alphanumeric Case
+  Sensitive → Alphanumeric Satanic, Latin (Jewish) → Jewish, Latin Ordinal/Reduction (Jewish …) → Latin Ordinal/Reduction,
+  the Bacon family → Archaic Ordinal/Reverse/Reduction/R Reverse/Standard/R Standard, Elizabethan Alphanumeric → Archaic
+  Alphanumeric, Reverse Satanic → Satanic Reverse, Enneagonal → Nonagonal, Chaldean (Cheiro) and its duplicate Cheiro
+  Numerology → Chaldean; our 34-character Arabic trio gives way to her 35-character Arabic / Arabic Ordinal / Arabic Reduction
+  (+ Arabic Full / Arabic Reduced). Categories: Base-4, CCRU, CCRU Extra, Gematria, Reverse, Alphanumeric, Archaic, Extra,
+  Illuminati, Latin, Maths, Thelemic, Alchemology, Experimental, Polygonal, Languages, Hebrew, Greek.
+- **The Cyphers menu is ordered in code** (her ordering block): category rank, alphabetical inside the grab-bag categories,
+  pins (AQ, Synx, Standard, Based Atlanteanism, BA Denovated lead CCRU; Single Reduction, KV/SKV Exception, Capitals Added
+  lead Gematria), re-applied after every settings restore; dividers between the groups. `config.js` may override the
+  three lists (`cipherCategoryOrder`, `alphabeticalCategories`, `pinnedCiphers` — see `config.default.js`).
+- **Saved settings keep up with new builds** (her built-in snapshot + `mergeBuiltinCiphers`): a visitor's saved cipher
+  list is topped up with ciphers shipped since it was saved, renamed copies are settled by their letter values (a leftover
+  duplicate is dropped), untouched built-ins adopt the shipped category. Before this, a visitor who had pressed Save never
+  saw a new cipher until Reset.
+- The cipher constructor gains `derivation` (display only, stored) and `ignoreDigits`; exports write the 12-argument form
+  (`null` for the derivation), imports accept 7–12 arguments, so settings files travel between this calculator and
+  cyphers.news. A `db.json` built before a rename still serves the renamed cipher (the column is found under its former name).
+- `tools/generate_db_json.py` / `all_ciphers.py`: a text-only parser for the 12-argument definitions (wheel ciphers skipped);
+  the lite set follows the renames (Jewish, Archaic Ordinal, Chaldean, Alphanumeric Satanic).
+
+### Upgrading
+Replace `calc/`, `index.html`, `tools/` and `config.default.js`. In your `config.js`, rename any of the ciphers above in
+`defaultEnabledCiphers` / `recommendedCiphers` / `customCategories`, and list `defaultEnabledCiphers` in the computed menu
+order (Base-4 first, then CCRU, then Alphanumeric …). Your existing `db.json` keeps working (renamed columns are found under
+their former names); the next release ships a database with all the new ciphers as columns.
+
 ## v2.7.0
 
 ### Changed

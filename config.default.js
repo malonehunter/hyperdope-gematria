@@ -89,4 +89,13 @@ var CALC_CONFIG = {
     //   ciphers: ["Alphanumeric Qabbala", "Synx", "Keypad"]
     // },
   ],
+
+  // --- Cypher menu order ---
+  // ciphers.js orders the Cyphers menu by category rank, alphabetises the grab-bag categories, then pins a few
+  // ciphers to lead their category (cyphers.news' order, 2026-11-29); the enabled-ciphers strip and a multi-number
+  // query follow it. The shipped lists live in ciphers.js; set a key here to override it (absent/empty = shipped):
+  // cipherCategoryOrder: ["Base-4", "CCRU", "CCRU Extra", "Gematria", "Reverse", "Alphanumeric", "Archaic", "Extra",
+  //   "Illuminati", "Latin", "Maths", "Thelemic", "Alchemology", "Cryptography", "Experimental", "Polygonal", "Languages", "Hebrew", "Greek"],
+  // alphabeticalCategories: ["Languages", "Extra", "Experimental", "Maths", "Polygonal", "Archaic", "Cryptography", "Alphanumeric", "Alchemology", "CCRU Extra"],
+  // pinnedCiphers: [{ category: "CCRU", names: ["Alphanumeric Qabbala", "Synx", "Standard", "Based Atlanteanism", "Based Atlanteanism Denovated"] }],
 };

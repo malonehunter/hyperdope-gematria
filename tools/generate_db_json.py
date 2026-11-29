@@ -23,9 +23,9 @@ from all_ciphers import get_ciphers, compute_value
 # so the first-load and Curated loadouts match before the full db streams in.
 LITE_CIPHERS = [
     "Ordinal", "Reduction", "Reverse Ordinal", "Reverse Reduction",
-    "Standard", "Latin (Jewish)", "English Sumerian", "Satanic Gematria",
-    "Bacon Simple", "Septenary", "Chaldean (Cheiro)", "Primes",
-    "Alphanumeric Qabbala", "Synx", "Alphanumeric Case Sensitive", "English Qaballa",
+    "Standard", "Jewish", "English Sumerian", "Satanic Gematria",
+    "Archaic Ordinal", "Septenary", "Chaldean", "Primes",
+    "Alphanumeric Qabbala", "Synx", "Alphanumeric Satanic", "English Qaballa",
     "Based Atlanteanism",
 ]
 

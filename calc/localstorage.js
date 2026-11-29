@@ -43,6 +43,8 @@ function restoreCalcSettingsLocalStorage(silentMode = false) {
 		imported.push(c)
 	}
 	cipherList = imported; cCat = []; defaultCipherArray = [] // replace previously defined ciphers, categories, default ciphers
+	if (typeof mergeBuiltinCiphers === "function") mergeBuiltinCiphers() // a stored blob only knows the ciphers that existed when it was saved: top it up, settle renames (ciphers.js)
+	if (typeof applyCipherOrdering === "function") applyCipherOrdering() // and re-apply the menu order — a blob arrives in whatever order it was saved
 	document.getElementById("calcOptionsPanel").innerHTML = "" // clear menu panel
 	initCalc() // reinit
 	updateTables() // update tables

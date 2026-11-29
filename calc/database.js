@@ -573,6 +573,10 @@ function getPrecomputedCipherPositions() {
 	for (var i = 0; i < cipherList.length; i++) {
 		if (cipherList[i].enabled) {
 			var pos = cipherOrder.indexOf(cipherList[i].cipherName)
+			if (pos === -1 && typeof formerCipherNames === "function") { // a db generated before a rename still carries the old column name
+				var former = formerCipherNames(cipherList[i].cipherName)
+				for (var f = 0; f < former.length && pos === -1; f++) pos = cipherOrder.indexOf(former[f])
+			}
 			positions.push(pos) // 0-based column, or -1 if not in current db
 			if (pos === -1) queryHadUnloadedCipher = true
 		}

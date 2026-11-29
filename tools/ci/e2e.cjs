@@ -167,7 +167,7 @@ function head(url) {
     const want = (typeof CALC_CONFIG !== 'undefined' && Array.isArray(CALC_CONFIG.defaultEnabledCiphers)) ? CALC_CONFIG.defaultEnabledCiphers : [];
     const lite = (await (await fetch(CALC_CONFIG.databaseLiteJsonUrl + '?v=' + CALC_CONFIG.databaseVersion)).json()).cipher_order;
     const curated = Array.isArray(CALC_CONFIG.recommendedCiphers) ? CALC_CONFIG.recommendedCiphers : [];
-    return { want, on: cipherList.filter((c) => c.enabled).map((c) => c.cipherName), missingFromLite: want.concat(curated).filter((n) => lite.indexOf(n) === -1), curatedHoldsEveryDefault: want.every((n) => curated.indexOf(n) > -1), snapshot: !!localStorage.getItem('defCalcSettings'), count: enabledCiphCount };
+    return { want, on: cipherList.filter((c) => c.enabled).map((c) => c.cipherName), missingFromLite: want.concat(curated).filter((n) => lite.indexOf(n) === -1 && !(typeof formerCipherNames === 'function' && formerCipherNames(n).some((f) => lite.indexOf(f) > -1))), curatedHoldsEveryDefault: want.every((n) => curated.indexOf(n) > -1), snapshot: !!localStorage.getItem('defCalcSettings'), count: enabledCiphCount };
   });
   rec('defaults: first load enables exactly CALC_CONFIG.defaultEnabledCiphers; defaults + Curated all in the lite db; Curated holds every default; snapshot stored', d0.want.length > 0 && sameSet(d0.on, d0.want) && d0.count === d0.want.length && d0.missingFromLite.length === 0 && d0.curatedHoldsEveryDefault && d0.snapshot, JSON.stringify(d0));
   // the strip lists the loadout in the order config gives it: the strip renders in ciphers.js order, so config must
@@ -523,6 +523,55 @@ function head(url) {
   const idle = (s) => s.box === '' && s.historyEmpty && s.noMatches && s.hist === 0;
   rec('q: an empty (or whitespace) ?q= leaves the calculator idle', idle(idleEmpty) && idle(idleBlank), JSON.stringify({ idleEmpty, idleBlank }));
   rec('q: no console/page errors across the ?q= pages', qErrs.length === 0, qErrs.slice(0, 3).join(' | '));
+
+  // --- lineup (2026-11-29, Phase 2 of the NetVoid convergence): her cipher set, names and computed menu order; a saved
+  //     blob from before the line-up is renamed, deduplicated, re-filed and topped up; a db column under a former name ---
+  const pL = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
+  const lErrs = [];
+  pL.on('pageerror', (e) => lErrs.push('PAGEERROR ' + e.message));
+  await pL.goto(URL + '/', { waitUntil: 'networkidle', timeout: 30000 }); await dbReady(pL); await pL.waitForTimeout(300);
+  await pL.$$eval('.dropbtn', (bt) => bt[0] && bt[0].click()); await pL.waitForTimeout(200); // the Cyphers menu, so the tabs exist
+  const lineup = await pL.evaluate(() => {
+    const present = (c) => cipherList.some((x) => x.cipherCategory === c);
+    const wantCats = cipherCategoryOrder.filter((c) => present(c) && (c !== 'Extra' || optShowExtraCiphers));
+    const tabs = [...document.querySelectorAll('.ciphCatButton')].map((bt) => bt.value);
+    const dividers = document.querySelectorAll('.ciphCatDivider').length;
+    const names = (cat, k) => cipherList.filter((x) => x.cipherCategory === cat).map((x) => x.cipherName).slice(0, k);
+    const has = (n) => cipherList.some((x) => x.cipherName === n);
+    return { n: cipherList.length, snapshot: builtinCipherArgs.length, tabs, wantCats, dividers, ccru: names('CCRU', 5), gem: names('Gematria', 4),
+      hasOurs: ['Novena', 'Angelic Gematria'].every(has), hasNew: ['Vaxen', 'Futhark Old', 'Alphanumeric Satanic', 'Jewish', 'Archaic Ordinal'].every(has),
+      noOld: ['Alphanumeric Case Sensitive', 'Latin (Jewish)', 'Bacon Simple', 'Cheiro Numerology', 'Chaldean (Cheiro)', 'Enneagonal', 'Elizabethan Alphanumeric'].every((n) => !has(n)) };
+  });
+  rec('lineup: the cipher set is cyphers.news\' (170+ ciphers = the built-in snapshot; her names; our Novena + Angelic Gematria; no former names left)', lineup.n > 170 && lineup.n === lineup.snapshot && lineup.hasOurs && lineup.hasNew && lineup.noOld, JSON.stringify({ n: lineup.n, snapshot: lineup.snapshot, hasOurs: lineup.hasOurs, hasNew: lineup.hasNew, noOld: lineup.noOld }));
+  rec('lineup: the Cyphers menu lists the categories in the computed order with three dividers; the CCRU and Gematria pins lead their tabs', JSON.stringify(lineup.tabs) === JSON.stringify(lineup.wantCats) && lineup.dividers === 3 && JSON.stringify(lineup.ccru) === JSON.stringify(['Alphanumeric Qabbala', 'Synx', 'Standard', 'Based Atlanteanism', 'Based Atlanteanism Denovated']) && JSON.stringify(lineup.gem) === JSON.stringify(['Single Reduction', 'KV Exception', 'SKV Exception', 'Capitals Added']), JSON.stringify({ tabs: lineup.tabs, dividers: lineup.dividers, ccru: lineup.ccru, gem: lineup.gem }));
+  // a settings blob from before the line-up: shipped tables under the OLD names and categories (built from the snapshot so
+  // the letter values match), seeded straight into localStorage, then a reload
+  await pL.evaluate(() => {
+    const def = (n) => builtinCipherArgs.find((a) => a[0] === n);
+    const line = (a, name, cat, enabled) => '\tnew cipher(\n\t\t' + JSON.stringify(name) + ',\n\t\t' + JSON.stringify(cat) + ',\n\t\t' + a[2] + ', ' + a[3] + ', ' + a[4] + ',\n\t\t' + JSON.stringify(a[5]) + ',\n\t\t' + JSON.stringify(a[6]) + ',\n\t\t' + a[7] + ',\n\t\t' + enabled + ',\n\t\t' + a[9] + '\n\t)';
+    const blob = '// ciphers.js\ncipherList = [\n' + [line(def('Ordinal'), 'Ordinal', 'English', true), line(def('Alphanumeric Satanic'), 'Alphanumeric Case Sensitive', 'Alphanumeric', true),
+      line(def('Chaldean'), 'Chaldean (Cheiro)', 'Extra', false), line(def('Chaldean'), 'Cheiro Numerology', 'Other', false)].join(',\n') + '\n]';
+    localStorage.setItem('userCalcSettings', blob);
+  });
+  await pL.reload({ waitUntil: 'networkidle', timeout: 30000 }); await dbReady(pL); await pL.waitForTimeout(300);
+  const restored = await pL.evaluate(() => {
+    const names = cipherList.map((x) => x.cipherName);
+    const by = (n) => cipherList.find((x) => x.cipherName === n);
+    return { n: cipherList.length, snapshot: builtinCipherArgs.length, renamed: !!by('Alphanumeric Satanic') && !by('Alphanumeric Case Sensitive'), renamedEnabled: !!by('Alphanumeric Satanic') && by('Alphanumeric Satanic').enabled === true,
+      chaldean: names.filter((n) => n === 'Chaldean').length, cheiroGone: !by('Cheiro Numerology') && !by('Chaldean (Cheiro)'), ordinalCat: by('Ordinal') && by('Ordinal').cipherCategory, toppedUp: !!by('Vaxen') && !!by('Nullinnix'), first: names.slice(0, 4) };
+  });
+  await pL.evaluate(() => localStorage.clear());
+  rec('lineup: a saved blob from before the line-up restores renamed (ACS → Alphanumeric Satanic, still enabled), deduplicated (one Chaldean), re-filed (Ordinal → Base-4), topped up to the full set in the computed order', restored.renamed && restored.renamedEnabled && restored.chaldean === 1 && restored.cheiroGone && restored.ordinalCat === 'Base-4' && restored.toppedUp && restored.n === restored.snapshot && JSON.stringify(restored.first) === JSON.stringify(['Ordinal', 'Reduction', 'Reverse Ordinal', 'Reverse Reduction']), JSON.stringify(restored));
+  const former = await pL.evaluate(() => {
+    const saved = cipherList.map((x) => x.enabled);
+    cipherList.forEach((x) => { x.enabled = x.cipherName === 'Jewish'; });
+    const pos = getPrecomputedCipherPositions();
+    cipherList.forEach((x, i) => { x.enabled = saved[i]; });
+    return { pos, column: cipherOrder.indexOf('Jewish') > -1 ? 'Jewish' : (cipherOrder.indexOf('Latin (Jewish)') > -1 ? 'Latin (Jewish)' : 'none'), formers: formerCipherNames('Jewish') };
+  });
+  rec('lineup: a db.json column under a former name (Latin (Jewish)) still serves the renamed cipher (Jewish)', former.pos.length === 1 && former.pos[0] >= 0 && former.formers.includes('Latin (Jewish)'), JSON.stringify(former));
+  rec('lineup: no page errors across the line-up pages', lErrs.length === 0, lErrs.slice(0, 3).join(' | '));
+  await pL.close();
 
   await b.close();
   const failed = results.filter((r) => !r.ok);

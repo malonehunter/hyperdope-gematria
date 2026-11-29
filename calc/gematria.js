@@ -1,7 +1,7 @@
 // ========================== Cipher Class ==========================
 
 class cipher { // cipher constructor class
-	constructor(ciphName, ciphCategory, col_H, col_S, col_L, ciphCharacterSet, ciphValues, diacriticsAsRegular = true, ciphEnabled = false, caseSensitive = false) {
+	constructor(ciphName, ciphCategory, col_H, col_S, col_L, ciphCharacterSet, ciphValues, diacriticsAsRegular = true, ciphEnabled = false, caseSensitive = false, derivation = null, ignoreDigits = false) {
 		this.cipherName = ciphName // cipher name
 		this.cipherCategory = ciphCategory // cipher category
 		this.H = col_H // hue
@@ -12,6 +12,12 @@ class cipher { // cipher constructor class
 		this.diacriticsAsRegular = diacriticsAsRegular // if true, characters with diactritic marks have the same value as regular ones
 		this.caseSensitive = caseSensitive // capital letters have different values
 		this.enabled = ciphEnabled // cipher state on/off
+		// Some tables define letters only and treat decimal digits as null input (distinct from mapped zeroes):
+		// ignored digits never appear in the breakdown and never split a word or take part in positional weighting.
+		this.ignoreDigits = ignoreDigits
+		// Optional, display only: a cipher derived from two others says so here ({ from, minus, over }) and the
+		// breakdown box can show the working. The values in vArr are the real ones; nothing here changes a result.
+		this.derivation = derivation
 		this.cp = []; this.cv = []; this.sumArr = [] // cp - character position, cv - character value, sumArr - phrase gematria value
 	}
 
@@ -23,6 +29,7 @@ class cipher { // cipher constructor class
 		if (optAllowPhraseComments == true) { gemPhrase = gemPhrase.replace(/\[.+\]/g, '').trim() } // remove [...], leading/trailing spaces
 		if (this.diacriticsAsRegular) gemPhrase = gemPhrase.normalize('NFD').replace(/[\u0300-\u036f]/g, "")
 		if (this.caseSensitive == false) gemPhrase = gemPhrase.toLowerCase()
+		if (this.ignoreDigits) gemPhrase = gemPhrase.replace(/[0-9]/g, "")
 
 		if (optGemSubstitutionMode) { // each character is substituted with a correspondent value
 			for (i = 0; i < gemPhrase.length; i++) {
@@ -97,6 +104,7 @@ class cipher { // cipher constructor class
 		for (i = 0; i < gemPhrase.length; i++) {
 
 			n = gemPhrase.charCodeAt(i); // get charcode for each character in phrase
+			if (this.ignoreDigits && n > 47 && n < 58) continue
 
 			if (this.diacriticsAsRegular) { // if characters with diacritic marks are treated as regular characters
 				nv = gemPhrase.substring(i,i+1).normalize('NFD').replace(/[\u0300-\u036f]/g, "")
@@ -227,18 +235,21 @@ class cipher { // cipher constructor class
 function parseCipherArgs(argStr) {
 	var args
 	try { args = JSON.parse("[" + argStr + "]") } catch (e) { return null }
-	if (!Array.isArray(args) || args.length < 7 || args.length > 10) return null
+	if (!Array.isArray(args) || args.length < 7 || args.length > 12) return null // 11, 12 = derivation (ignored), ignoreDigits
 	var isIntArr = function (a) { return Array.isArray(a) && a.every(function (x) { return Number.isInteger(x) }) }
+	var isNumArr = function (a) { return Array.isArray(a) && a.every(function (x) { return typeof x === "number" && isFinite(x) }) }
 	var isBoolOrAbsent = function (b) { return b === undefined || typeof b === "boolean" }
 	if (typeof args[0] !== "string" || typeof args[1] !== "string") return null // name, category
 	if (![2, 3, 4].every(function (i) { return typeof args[i] === "number" && isFinite(args[i]) })) return null // H, S, L
-	if (!isIntArr(args[5]) || !isIntArr(args[6]) || args[5].length !== args[6].length) return null // charcodes, values
+	if (!isIntArr(args[5]) || !isNumArr(args[6]) || args[5].length !== args[6].length) return null // charcodes, numeric values
 	if (![7, 8, 9].every(function (i) { return isBoolOrAbsent(args[i]) })) return null // flags (constructor defaults apply when absent)
+	if (args[10] !== undefined && args[10] !== null && typeof args[10] !== "object") return null // derivation placeholder
+	if (!isBoolOrAbsent(args[11])) return null // ignoreDigits
 	return args
 }
 
 function cipherFromExport(argStr) { // → a cipher, or null when the text is not a well-formed cipher argument list
 	var a = parseCipherArgs(argStr)
 	if (a === null) return null
-	return new cipher(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+	return new cipher(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], null, a[11]) // derivation is shipped, never imported
 }

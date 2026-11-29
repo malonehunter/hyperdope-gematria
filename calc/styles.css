@@ -2012,3 +2012,8 @@ input[type="checkbox"] {
   height: 0px;
   border: solid 4px var(--checkmark-accent);
 }
+
+/* Cyphers menu (the 2026-11-29 line-up): the blank gap between the category groups, and a smaller face for a
+   category name the fixed-width column would otherwise clip ("Experimental", "Alchemology") */
+.ciphCatDivider { height: 0.6em; }
+.intBtn2.ciphCatLong { font-size: 90%; padding-left: 0.35em; padding-right: 0.35em; }

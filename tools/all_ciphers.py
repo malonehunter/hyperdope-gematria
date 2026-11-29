@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Complete cipher engine — parses ALL ciphers from ciphers.js and scores entries.
-Only applies English-alphabet ciphers to English text (skips Hebrew, Greek, Arabic, Russian).
+Only applies English-alphabet ciphers (a table that maps a-z) to English text; wheel ciphers (string values) are skipped.
 """
 
 import re
@@ -9,71 +9,132 @@ import json
 import os
 
 
-def parse_ciphers_js(filepath):
-    """Parse ciphers.js and extract all cipher definitions."""
-    with open(filepath, "r", encoding="utf-8") as f:
-        content = f.read()
+def _strip_js_comments(s):
+    """Remove // and /* */ comments outside string literals (text only; nothing is executed)."""
+    out, i, n, in_str = [], 0, len(s), None
+    while i < n:
+        c = s[i]
+        if in_str:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(s[i + 1]); i += 2; continue
+            if c == in_str:
+                in_str = None
+            i += 1; continue
+        if c in "\"'`":
+            in_str = c; out.append(c); i += 1; continue
+        if s.startswith("//", i):
+            j = s.find("\n", i); i = n if j == -1 else j; continue
+        if s.startswith("/*", i):
+            j = s.find("*/", i + 2); i = n if j == -1 else j + 2; continue
+        out.append(c); i += 1
+    return "".join(out)
 
-    # Match each cipher constructor call
-    # Pattern: new cipher("name", "category", hue, sat, light, [chars], [values], diacritics, enabled, caseSensitive)
-    pattern = re.compile(
-        r'new cipher\(\s*'
-        r'"([^"]+)",\s*'       # name
-        r'"([^"]+)",\s*'       # category
-        r'[\d.]+,\s*'          # hue
-        r'[\d.]+,\s*'          # saturation
-        r'[\d.]+,\s*'          # lightness
-        r'\[([^\]]+)\],\s*'    # characters array
-        r'\[([^\]]+)\],\s*'    # values array
-        r'(true|false)\s*,\s*' # diacritics
-        r'(true|false)\s*,\s*' # enabled
-        r'(true|false)\s*\)',  # case_sensitive
-        re.DOTALL
-    )
+
+def _split_args(s):
+    """Split a JS argument list at depth-0 commas, respecting strings, [], {} and ()."""
+    args, depth, cur, in_str, i = [], 0, [], None, 0
+    while i < len(s):
+        c = s[i]
+        if in_str:
+            cur.append(c)
+            if c == "\\" and i + 1 < len(s):
+                cur.append(s[i + 1]); i += 2; continue
+            if c == in_str:
+                in_str = None
+            i += 1; continue
+        if c in "\"'`":
+            in_str = c; cur.append(c); i += 1; continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "," and depth == 0:
+            args.append("".join(cur).strip()); cur = []; i += 1; continue
+        cur.append(c); i += 1
+    if "".join(cur).strip():
+        args.append("".join(cur).strip())
+    return args
+
+
+def _js_literal(tok):
+    """A JS literal → Python: numbers, true/false/null, "strings", [arrays]; an {object} (a derivation) → None."""
+    import ast
+    tok = tok.strip()
+    if tok in ("true", "false", "null", "undefined"):
+        return {"true": True, "false": False, "null": None, "undefined": None}[tok]
+    if tok.startswith("{"):
+        return None
+    if tok.startswith('"'):
+        return json.loads(tok)
+    if tok.startswith("'"):
+        return ast.literal_eval(tok)
+    if tok.startswith("["):
+        inner = tok[1:-1].strip()
+        return [_js_literal(x) for x in _split_args(inner)] if inner else []
+    return float(tok) if ("." in tok or "e" in tok.lower()) else int(tok)
+
+
+def parse_ciphers_js(filepath):
+    """Parse every `new cipher(...)` in ciphers.js (text only, never executed) into cipher dicts.
+    Accepts 7–12 arguments (name, category, H, S, L, charcodes, values, diacritics, enabled, caseSensitive,
+    derivation, ignoreDigits). Skips a "wheel" cipher (string values, symbol output): it has no numeric sum."""
+    with open(filepath, "r", encoding="utf-8") as f:
+        content = _strip_js_comments(f.read())
 
     ciphers = []
-    for match in pattern.finditer(content):
-        name = match.group(1)
-        category = match.group(2)
-        chars_str = match.group(3)
-        vals_str = match.group(4)
-        diacritics = match.group(5) == "true"
-        enabled = match.group(6) == "true"
-        case_sensitive = match.group(7) == "true"
-
-        chars = [int(x.strip()) for x in chars_str.split(",") if x.strip()]
-        vals = [int(x.strip()) for x in vals_str.split(",") if x.strip()]
-
-        if len(chars) != len(vals):
+    pos = 0
+    while True:
+        start = content.find("new cipher(", pos)
+        if start == -1:
+            break
+        i, depth, in_str = start + len("new cipher("), 1, None
+        while i < len(content) and depth > 0:
+            c = content[i]
+            if in_str:
+                if c == "\\":
+                    i += 2; continue
+                if c == in_str:
+                    in_str = None
+            elif c in "\"'`":
+                in_str = c
+            elif c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            i += 1
+        pos = i
+        try:
+            args = [_js_literal(a) for a in _split_args(content[start + len("new cipher("):i - 1])]
+        except (ValueError, SyntaxError, json.JSONDecodeError):
+            continue  # not a literal definition — e.g. `new cipher(def[0], …)` inside the merge code at the end of the file
+        if len(args) < 7 or not isinstance(args[0], str) or not isinstance(args[1], str):
             continue
-
+        chars, vals = args[5], args[6]
+        if not isinstance(chars, list) or not isinstance(vals, list) or len(chars) != len(vals):
+            continue
+        if any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in vals):
+            continue  # wheel cipher (string values) — no numeric value to precompute
+        chars = [int(x) for x in chars]
+        vals = [int(v) if float(v).is_integer() else v for v in vals]
         ciphers.append({
-            "name": name,
-            "category": category,
+            "name": args[0],
+            "category": args[1],
             "char_codes": chars,
             "values": vals,
             "char_map": dict(zip(chars, vals)),
-            "diacritics": diacritics,
-            "enabled": enabled,
-            "case_sensitive": case_sensitive,
+            "diacritics": args[7] if len(args) > 7 and args[7] is not None else True,
+            "enabled": args[8] if len(args) > 8 and args[8] is not None else False,
+            "case_sensitive": args[9] if len(args) > 9 and args[9] is not None else False,
         })
-
     return ciphers
 
 
 def filter_english_ciphers(ciphers):
-    """Keep only ciphers that map standard English lowercase letters (a-z, codes 97-122).
-    Skip Hebrew, Greek, Arabic, Russian ciphers."""
-    skip_categories = {"Hebrew", "Greek", "Arabic", "Russian"}
-    english_ciphers = []
-    for c in ciphers:
-        if c["category"] in skip_categories:
-            continue
-        # Check if this cipher maps at least a-z
-        has_english = any(97 <= code <= 122 for code in c["char_codes"])
-        if has_english:
-            english_ciphers.append(c)
-    return english_ciphers
+    """Keep only ciphers that map the standard English lowercase letters (a-z, codes 97-122): a table of another
+    script (Hebrew, Greek, Arabic, Cyrillic, Armenian, runes, …) scores 0 on English text and gets no db column.
+    Decided by the table itself, not the category name."""
+    return [c for c in ciphers if any(97 <= code <= 122 for code in c["char_codes"])]
 
 
 def compute_value(text, cipher):
