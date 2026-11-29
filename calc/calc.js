@@ -1958,7 +1958,11 @@ function updateEnabledCipherTable() {
   var numPlan = isNumberQuery(phr) ? numberQueryPlan(phr) : null;
   var vc; // the current value cell
   var valCell = function (k) {
-    if (numPlan === null) return { html: '<span class="numProp">' + cipherList[k].calcGematria(phr) + "</span>", title: VAL_TITLE };
+    // a wheel cipher's result is a symbol string, not a number: it wraps inside its cell (.wheelVal) and the
+    // number-properties tooltip / value click have nothing to say about it
+    if (numPlan === null) return cipherList[k].wheelCipher
+      ? { html: '<span class="wheelVal">' + escHtml(String(cipherList[k].calcGematria(phr))) + "</span>", title: "a substitution cipher: the phrase in its symbols" }
+      : { html: '<span class="numProp">' + cipherList[k].calcGematria(phr) + "</span>", title: VAL_TITLE };
     if (numPlan[k] === null) return { html: '<span class="numNone">&ndash;</span>', title: NONE_TITLE };
     return { html: '<span class="numProp">' + numPlan[k] + "</span>", title: VAL_TITLE };
   };
@@ -2358,10 +2362,12 @@ function updateHistoryTable(hltBoolArr) {
           }
         }
         ciphCount++; // next position in hltBoolArr
+        // "gV" opts the cell into the number-properties tooltip, which searches the prime/fibonacci/triangular/star
+        // tables; a wheel cipher's symbol string would make every comparison NaN, so its cells get a plain class
         ms +=
           '<td class="tC"><span style="color: ' +
           col +
-          '" class="gV"> ' +
+          '" class="' + (curCiph.wheelCipher ? 'gVW' : 'gV') + '"> ' +
           gemVal +
           " </span></td>";
       }

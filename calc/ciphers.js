@@ -1,8 +1,8 @@
 // ciphers.js — the cipher line-up, then the code that keeps it in order and in step with a visitor's saved settings.
 //
-// Part 1: cipherList — NetVoid's set (cyphers.news, 2026-11-29; her names, categories, colours and tables) plus the
-//         two tables of ours she lacks (Novena, Angelic Gematria). Her eight Cryptography "wheel" ciphers (symbol
-//         output, string values) are NOT here yet: they need the wheel engine (a later phase).
+// Part 1: cipherList — NetVoid's set (cyphers.news, 2026-11-29; her names, categories, colours and tables, her eight
+//         Cryptography "wheel" ciphers included — string values, symbol output, run by the wheel engine in gematria.js)
+//         plus the two tables of ours she lacks (Novena, Angelic Gematria).
 // Part 2: the Cyphers-menu order (category rank → alphabetical grab-bags → pins; config.js may override the lists),
 //         the built-in snapshot and mergeBuiltinCiphers (a saved blob is topped up with new ciphers, renamed copies are
 //         settled, untouched built-ins adopt the shipped category), formerCipherNames for db.json columns.
@@ -1936,9 +1936,98 @@ cipherList = [
 	), // Extra
 
 	// ====================== Cryptography ======================
-	// NetVoid's eight substitution ("wheel") ciphers — symbol output, string values — are not in this tree yet:
-	// they need the wheel engine (gematria.js calcWheel + the breakdown/strip rendering). A later phase.
+	// Substitution ciphers from alektryon.github.io/gematria. Their values
+	// are symbols rather than numbers, which the cipher class detects and
+	// handles as wheel ciphers. The leading number in each character array is
+	// the sequence length, so multi-letter units like "ch" can be mapped.
 
+	new cipher(
+		"Illuminati Novice Wheel",
+		"Cryptography",
+		60, 50, 60,
+		[97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122],
+		["12.","11.","10.","9.","8.","7.","6.","5.","4.","4.","3.","2.","1.","13.","14.","15.","16.","17.","18.","19.","20.","20.","21.","22.","23.","24."],
+		true,
+		false,
+		false
+	),
+
+	new cipher(
+		"Franz Bardon",
+		"Cryptography",
+		30, 70, 65,
+		[2,97,0,98,0,99,104,100,0,101,0,102,0,103,0,105,0,107,0,108,0,108,104,109,0,110,0,111,0,112,0,114,0,115,0,116,0,116,122,117,0,118,0,119,0,121,0,122,0,122,104],
+		["E","R","H","M","A","V","W","O","Z","S","SCH","L","G","U","F","T","N","B","K","I","D","P","'","C","CH"],
+		true,
+		false,
+		false
+	),
+
+	new cipher(
+		"Rydumy",
+		"Cryptography",
+		30, 40, 70,
+		[2,97,0,98,0,99,0,100,0,101,0,102,0,103,0,103,106,103,122,104,0,105,0,106,0,107,0,108,0,109,0,110,0,111,0,112,0,112,115,113,0,114,0,115,0,116,0,116,115,117,0,118,0,119,0,120,0,121,0,122,0],
+		["Y","P","Z","T","O","W","C","QU","X","K","U","V","G","R","N","M","E","B","PH","Q","L","H","D","TH","I","F","J","CH","A","S"],
+		true,
+		false,
+		false
+	),
+
+	new cipher(
+		"Alfabeto Carbonaro",
+		"Cryptography",
+		180, 50, 70,
+		[1,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122],
+		["O","P","G","T","I","V","C","H","E","J","K","R","N","M","A","B","Q","L","Z","D","U","F","W","X","Y","S"],
+		true,
+		false,
+		false
+	),
+
+	new cipher(
+		"Cryptographic AQ",
+		"Cryptography",
+		60, 33, 62,
+		[1,48,49,50,51,52,53,54,55,56,57,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122],
+		["0.","1.","2.","3.","4.","5.","6.","7.","8.","9.","10.","11.","12.","13.","14.","15.","16.","17.","18.","19.","20.","21.","22.","23.","24.","25.","26.","27.","28.","29.","30.","31.","32.","33.","34.","35."],
+		true,
+		false,
+		false
+	),
+
+	new cipher(
+		"Heximal AQ",
+		"Cryptography",
+		150, 40, 60,
+		[1,48,49,50,51,52,53,54,55,56,57,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122],
+		["00.","01.","02.","03.","04.","05.","10.","11.","12.","13.","14.","15.","20.","21.","22.","23.","24.","25.","30.","31.","32.","33.","34.","35.","40.","41.","42.","43.","44.","45.","50.","51.","52.","53.","54.","55."],
+		true,
+		false,
+		false
+	),
+
+	new cipher(
+		"English Trigon",
+		"Cryptography",
+		30, 70, 70,
+		[1,48,49,50,51,52,53,54,55,56,57,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122],
+		["10.","20.","21.","30.","31.","32.","40.","41.","42.","43.","50.","51.","52.","53.","54.","60.","61.","62.","63.","64.","65.","70.","71.","72.","73.","74.","75.","76.","80.","81.","82.","83.","84.","85.","86.","87."],
+		true,
+		false,
+		false
+	),
+
+	new cipher(
+		"AQ Astrology",
+		"Cryptography",
+		90, 60, 70,
+		[1,48,49,50,51,52,53,54,55,56,57,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122],
+		["☉︎","☿","♀","☽︎","♂","♃","♄","♅","♆","♇","☊","☋","♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓","Ⅰ.","Ⅱ.","Ⅲ.","Ⅳ.","Ⅴ.","Ⅵ.","Ⅶ.","Ⅷ.","Ⅸ.","Ⅹ.","Ⅺ.","Ⅻ."],
+		true,
+		false,
+		false
+	),
 	// ---- added 2026-11 (specs/cipher-additions.md) ----
 	new cipher(
 		"Futhark Old",

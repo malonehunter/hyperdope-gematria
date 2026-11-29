@@ -136,9 +136,9 @@ function numberQueryPlan(str) {
 	var tokens = numberTokens(str)
 	var start = selectedCipherIndex()
 	if (tokens === null || start < 0) return plan
-	var order = [] // the enabled ciphers, the selected one first
-	for (var j = start; j < cipherList.length; j++) if (cipherList[j].enabled) order.push(j)
-	for (var k = 0; k < start; k++) if (cipherList[k].enabled) order.push(k)
+	var order = [] // the enabled ciphers, the selected one first — a wheel (symbol) cipher takes no number: nothing to match
+	for (var j = start; j < cipherList.length; j++) if (cipherList[j].enabled && !cipherList[j].wheelCipher) order.push(j)
+	for (var k = 0; k < start; k++) if (cipherList[k].enabled && !cipherList[k].wheelCipher) order.push(k)
 	for (var n = 0; n < tokens.length && n < order.length; n++) plan[order[n]] = tokens[n]
 	return plan
 }

@@ -3,8 +3,8 @@
 ## Unreleased — v2.8.0 (the cyphers.news line-up; ships with the next database build)
 
 ### Changed
-- **The cipher set, names and categories are cyphers.news' (NetVoid, 2026-11-29).** 175 of her 183 ciphers (the eight
-  Cryptography "wheel" ciphers wait for the wheel engine) plus our Novena and Angelic Gematria. Renamed: Alphanumeric Case
+- **The cipher set, names and categories are cyphers.news' (NetVoid, 2026-11-29).** All 183 of her ciphers plus our Novena
+  and Angelic Gematria (185). Renamed: Alphanumeric Case
   Sensitive → Alphanumeric Satanic, Latin (Jewish) → Jewish, Latin Ordinal/Reduction (Jewish …) → Latin Ordinal/Reduction,
   the Bacon family → Archaic Ordinal/Reverse/Reduction/R Reverse/Standard/R Standard, Elizabethan Alphanumeric → Archaic
   Alphanumeric, Reverse Satanic → Satanic Reverse, Enneagonal → Nonagonal, Chaldean (Cheiro) and its duplicate Cheiro
@@ -19,7 +19,18 @@
   list is topped up with ciphers shipped since it was saved, renamed copies are settled by their letter values (a leftover
   duplicate is dropped), untouched built-ins adopt the shipped category. Before this, a visitor who had pressed Save never
   saw a new cipher until Reset.
-- The cipher constructor gains `derivation` (display only, stored) and `ignoreDigits`; exports write the 12-argument form
+- **Wheel ciphers** (her Cryptography set: Alfabeto Carbonaro, AQ Astrology, Cryptographic AQ, English Trigon, Franz Bardon,
+  Heximal AQ, Illuminati Novice Wheel, Rydumy): a cipher whose values are strings substitutes symbols instead of adding —
+  "hello world" in Alfabeto Carbonaro is `EVNNB XBZNI`. Multi-letter units ("ch", "qu") are matched longest-first. The
+  strip shows the symbols in a wrapping cell, the breakdown shows the substituted phrase instead of a letter grid, the
+  cipher chart draws one column per unit, a number query gives a wheel cipher nothing, and an imported wheel value is
+  sanitised at the import door. Wheel ciphers have no database column.
+- **Derived ciphers show their working.** Based Atlanteanism (Standard minus Alphanumeric Qabbala) and its Denovated
+  form (the same, over 9) carry a `derivation`; their breakdown box shows the arithmetic — (133 - 97) = 36, or
+  ((133 - 97) = 36) / 9 = 4 — in place of
+  the letter grid, verified against the real total (it falls back to the grid if the identity does not hold), and
+  ((0 - 0) = 0) / 9 = 0 with an empty box.
+- The cipher constructor gains `derivation` and `ignoreDigits`; exports write the 12-argument form
   (`null` for the derivation), imports accept 7–12 arguments, so settings files travel between this calculator and
   cyphers.news. A `db.json` built before a rename still serves the renamed cipher (the column is found under its former name).
 - `tools/generate_db_json.py` / `all_ciphers.py`: a text-only parser for the 12-argument definitions (wheel ciphers skipped);

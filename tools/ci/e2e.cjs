@@ -540,9 +540,9 @@ function head(url) {
     const has = (n) => cipherList.some((x) => x.cipherName === n);
     return { n: cipherList.length, snapshot: builtinCipherArgs.length, tabs, wantCats, dividers, ccru: names('CCRU', 5), gem: names('Gematria', 4),
       hasOurs: ['Novena', 'Angelic Gematria'].every(has), hasNew: ['Vaxen', 'Futhark Old', 'Alphanumeric Satanic', 'Jewish', 'Archaic Ordinal'].every(has),
-      noOld: ['Alphanumeric Case Sensitive', 'Latin (Jewish)', 'Bacon Simple', 'Cheiro Numerology', 'Chaldean (Cheiro)', 'Enneagonal', 'Elizabethan Alphanumeric'].every((n) => !has(n)) };
+      noOld: ['Alphanumeric Case Sensitive', 'Latin (Jewish)', 'Bacon Simple', 'Cheiro Numerology', 'Chaldean (Cheiro)', 'Enneagonal', 'Elizabethan Alphanumeric'].every((n) => !has(n)), hasWheels: ['Alfabeto Carbonaro', 'AQ Astrology', 'Rydumy'].every(has) };
   });
-  rec('lineup: the cipher set is cyphers.news\' (170+ ciphers = the built-in snapshot; her names; our Novena + Angelic Gematria; no former names left)', lineup.n > 170 && lineup.n === lineup.snapshot && lineup.hasOurs && lineup.hasNew && lineup.noOld, JSON.stringify({ n: lineup.n, snapshot: lineup.snapshot, hasOurs: lineup.hasOurs, hasNew: lineup.hasNew, noOld: lineup.noOld }));
+  rec('lineup: the cipher set is cyphers.news\' (180+ ciphers = the built-in snapshot; her names; our Novena + Angelic Gematria; no former names left)', lineup.n > 180 && lineup.n === lineup.snapshot && lineup.hasOurs && lineup.hasNew && lineup.hasWheels && lineup.noOld, JSON.stringify({ n: lineup.n, snapshot: lineup.snapshot, hasOurs: lineup.hasOurs, hasNew: lineup.hasNew, hasWheels: lineup.hasWheels, noOld: lineup.noOld }));
   rec('lineup: the Cyphers menu lists the categories in the computed order with three dividers; the CCRU and Gematria pins lead their tabs', JSON.stringify(lineup.tabs) === JSON.stringify(lineup.wantCats) && lineup.dividers === 3 && JSON.stringify(lineup.ccru) === JSON.stringify(['Alphanumeric Qabbala', 'Synx', 'Standard', 'Based Atlanteanism', 'Based Atlanteanism Denovated']) && JSON.stringify(lineup.gem) === JSON.stringify(['Single Reduction', 'KV Exception', 'SKV Exception', 'Capitals Added']), JSON.stringify({ tabs: lineup.tabs, dividers: lineup.dividers, ccru: lineup.ccru, gem: lineup.gem }));
   // a settings blob from before the line-up: shipped tables under the OLD names and categories (built from the snapshot so
   // the letter values match), seeded straight into localStorage, then a reload
@@ -572,6 +572,57 @@ function head(url) {
   rec('lineup: a db.json column under a former name (Latin (Jewish)) still serves the renamed cipher (Jewish)', former.pos.length === 1 && former.pos[0] >= 0 && former.formers.includes('Latin (Jewish)'), JSON.stringify(former));
   rec('lineup: no page errors across the line-up pages', lErrs.length === 0, lErrs.slice(0, 3).join(' | '));
   await pL.close();
+
+  // --- wheel + derivation (Phase 2b, 2026-11-29): a substitution cipher renders its symbols, takes no number from a number
+  //     query, and survives import sanitised; a derived cipher's breakdown shows its working ---
+  const pW = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
+  const wErrs = [];
+  pW.on('pageerror', (e) => wErrs.push('PAGEERROR ' + e.message));
+  await pW.goto(URL + '/', { waitUntil: 'networkidle', timeout: 30000 }); await dbReady(pW); await pW.waitForTimeout(300);
+  const wheel = await pW.evaluate(() => {
+    const c = cipherList.find((x) => x.cipherName === 'Alfabeto Carbonaro'); if (!c) return { missing: true };
+    const box = document.getElementById('phraseBox');
+    const fire = (v) => { box.value = v; box.dispatchEvent(new Event('input', { bubbles: true })); };
+    const cellOf = (n) => [...document.querySelectorAll('#enabledCiphTable td[data-cipher]')].find((td) => td.dataset.cipher === n);
+    c.enabled = true; updateTables(); fire('hello world');
+    const cell = cellOf('Alfabeto Carbonaro');
+    const strip = cell ? cell.textContent.trim() : null, hasSpan = !!(cell && cell.querySelector('.wheelVal'));
+    updateWordBreakdown('Alfabeto Carbonaro', true);
+    const bd = document.getElementById('BreakdownSpot');
+    const bdText = bd.textContent.replace(/\s+/g, ' ').trim(), grid = !!bd.querySelector('.BreakTable');
+    const value = c.calcGematria('hello world');
+    fire('74');
+    const plan = numberQueryPlan('74'), idx = cipherList.indexOf(c);
+    const dashCell = cellOf('Alfabeto Carbonaro');
+    const dash = dashCell ? dashCell.textContent.trim() : null;
+    fire(''); c.enabled = false; updateTables(); updateWordBreakdown('Ordinal', true);
+    return { wheelFlag: c.wheelCipher, value, strip, hasSpan, bdText, grid, planForWheel: plan[idx], dash };
+  });
+  rec('wheel: a substitution cipher renders its symbols in the strip (.wheelVal) and as the breakdown line, with no letter grid', wheel.wheelFlag === true && typeof wheel.value === 'string' && /^[A-Z]+ [A-Z]+$/.test(wheel.value) && wheel.strip === wheel.value && wheel.hasSpan && wheel.bdText.includes(wheel.value) && !wheel.grid, JSON.stringify(wheel));
+  rec('wheel: a number query gives a wheel cipher nothing — a dash in the strip, no number assigned', wheel.planForWheel === null && wheel.dash === '\u2013', JSON.stringify({ plan: wheel.planForWheel, dash: wheel.dash }));
+  const san = await pW.evaluate(() => {
+    const c = cipherFromExport('"Wheel X","Extra",120,50,50,[97,98],["<img src=x onerror=\\"window.__xss=1\\">Q","Y"],true,false,false');
+    return c ? { ok: true, wheel: c.wheelCipher, v0: c.vArr[0], out: c.calcGematria('ab') } : { ok: false };
+  });
+  rec('wheel: an imported wheel value is sanitised at the import door (no < > " ` survive) and the cipher still substitutes', san.ok && san.wheel && !/[<>"`]/.test(san.v0) && san.out === san.v0 + 'Y', JSON.stringify(san));
+  const deriv = await pW.evaluate(() => {
+    const by = (n) => cipherList.find((x) => x.cipherName === n);
+    const ba = by('Based Atlanteanism'), bad = by('Based Atlanteanism Denovated'), st = by('Standard'), aq = by('Alphanumeric Qabbala');
+    if (!ba || !bad || !st || !aq) return { missing: true };
+    const box = document.getElementById('phraseBox');
+    const fire = (v) => { box.value = v; box.dispatchEvent(new Event('input', { bubbles: true })); };
+    const read = () => document.getElementById('BreakdownSpot').textContent.replace(/\s+/g, ' ').trim();
+    const a = st.calcGematria('hello world'), q = aq.calcGematria('hello world');
+    fire('hello world'); updateWordBreakdown('Based Atlanteanism', true); const baText = read();
+    updateWordBreakdown('Based Atlanteanism Denovated', true); const badText = read();
+    fire(''); updateWordBreakdown('Based Atlanteanism Denovated', true); const empty = read();
+    updateWordBreakdown('Ordinal', true);
+    return { a, q, ba: ba.calcGematria('hello world'), bad: bad.calcGematria('hello world'), baText, badText, empty,
+      baWant: '(' + a + ' - ' + q + ') = ' + (a - q), badWant: '((' + a + ' - ' + q + ') = ' + (a - q) + ') / 9 = ' + ((a - q) / 9) };
+  });
+  rec('derivation: Based Atlanteanism shows its working (Standard - AQ) = value, the Denovated form ((Standard - AQ) = d) / 9 = value, and ((0 - 0) = 0) / 9 = 0 with an empty box', !deriv.missing && deriv.ba === deriv.a - deriv.q && deriv.bad === (deriv.a - deriv.q) / 9 && deriv.baText.includes(deriv.baWant) && deriv.badText.includes(deriv.badWant) && deriv.empty.includes('((0 - 0) = 0) / 9 = 0'), JSON.stringify(deriv));
+  rec('wheel: no page errors across the wheel/derivation checks', wErrs.length === 0, wErrs.slice(0, 3).join(' | '));
+  await pW.close();
 
   await b.close();
   const failed = results.filter((r) => !r.ok);

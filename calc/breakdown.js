@@ -10,6 +10,47 @@ function gemCalcModeLabel(curCipher) {
 	return ""
 }
 
+// The breakdown box for a cipher that declares a `derivation` (see the cipher class, calc/gematria.js): instead of the
+// letter/value grid it shows the arithmetic the cipher's values came from — ((133 - 97) = 36) / 9 = 4 — where 133 and 97
+// are the phrase in the two source ciphers, read with calcGematria() (a pure read of cArr/vArr; it does not touch
+// cp/cv/sumArr). Returns null whenever the working cannot be shown honestly — a source cipher missing or a wheel cipher,
+// or the arithmetic not matching the real total — and the caller falls back to the ordinary grid. (NetVoid, ported 2026-11-29.)
+function derivedBreakdownHtml(curCipher, phrase, total, RTLclass, curCiphCol) {
+	var d = curCipher.derivation
+	if (!d) return null
+
+	var src = null, sub = null
+	for (var i = 0; i < cipherList.length; i++) {
+		if (cipherList[i].cipherName === d.from) src = cipherList[i]
+		if (cipherList[i].cipherName === d.minus) sub = cipherList[i]
+	}
+	if (src === null || sub === null) return null
+	if (src.wheelCipher || sub.wheelCipher) return null
+
+	var a = src.calcGematria(phrase)
+	var b = sub.calcGematria(phrase)
+	if (typeof a !== "number" || typeof b !== "number") return null
+
+	var diff = a - b
+	var over = d.over || 1
+	if (diff / over !== total) return null // the working does not match the real sum
+
+	var op = '<span class="BreakDerivOp">'
+	var num = '<span class="BreakDerivNum" style="'+curCiphCol+'">'
+	var o = '<div id="BreakTableContainer" class="'+RTLclass+' BreakDerivedBox"><div class="BreakDerivation">'
+	if (over !== 1) {
+		// ((798 - 132) = 666) / 9 = 74 — the difference is worth naming on its own, it is the number the divide consumes
+		o += op + '((</span>' + num + a + '</span>' + op + ' - </span>' + num + b + '</span>' + op + ') = </span>' + num + diff + '</span>' + op + ')</span>'
+		o += op + ' / </span>' + num + over + '</span>'
+	} else {
+		// (798 - 132) = 666 — with nothing after it, restating the difference as the result would print 666 twice
+		o += op + '(</span>' + num + a + '</span>' + op + ' - </span>' + num + b + '</span>' + op + ')</span>'
+	}
+	o += op + ' = </span><span class="BreakDerivResult" style="'+curCiphCol+'">' + total + '</span>'
+	o += '</div><div class="BreakCipherName" style="'+curCiphCol+'">' + escHtml(curCipher.cipherName) + gemCalcModeLabel(curCipher) + '</div></div>'
+	return o
+}
+
 function updateWordBreakdown(impName = breakCipher, impBool = false, chartUpd = true) { // false - preview temporary (hover), true - lock breakdown to a specific cipher
 	var x, curCipher, curCiphCol, cSpot
 	var o, oo, acw, acl
@@ -91,7 +132,22 @@ function updateWordBreakdown(impName = breakCipher, impBool = false, chartUpd = 
 			oStart += '<span class="breakCipher"><font style="'+curCiphCol+'"> (' + escHtml(curCipher.cipherName) + gemCalcModeLabel(curCipher) + ')</font></span>'
 		}
 
-		if (optWordBreakdown == true && curCipher.cp.length <= chLimit ) { // character limit, calculated even if out of screen bounds
+		// A derived cipher explains itself instead of listing letters — the working IS the interesting part; the per-letter
+		// values (-1, -1, 1, 1, 4) say far less than seeing 133 - 97 come out as 36. Falls through to the ordinary grid
+		// whenever the working cannot be shown (derivedBreakdownHtml). A wheel (symbol) cipher has no grid at all: the
+		// compact line above already shows the substituted phrase.
+		var derivedHtml = (optWordBreakdown == true && !curCipher.wheelCipher)
+			? derivedBreakdownHtml(curCipher, sVal(), curCipher.sumArr.reduce(getSum), RTLclass, curCiphCol)
+			: null
+
+		if (derivedHtml !== null) {
+			o += '</div>' + derivedHtml // the leading </div> closes #SimpleBreak, opened in oStart above
+			o = oStart + o // prepend phrase, word/letter count
+
+		} else if (optWordBreakdown == true && curCipher.wheelCipher) {
+			o = oStart + '</div>'
+
+		} else if (optWordBreakdown == true && curCipher.cp.length <= chLimit ) { // character limit, calculated even if out of screen bounds
 			var tdCount = 0; var wCount = 0;
 
 			o += '</div><div id="BreakTableContainer" class="'+RTLclass+'"><table class="BreakTable">'
@@ -238,6 +294,11 @@ function updateWordBreakdown(impName = breakCipher, impBool = false, chartUpd = 
 				o += '<div style="padding: 0.5em"></div>'
 			}
 		}
+	} else if (curCipher.derivation && optWordBreakdown == true && !curCipher.wheelCipher) {
+		// Nothing typed yet. Every other cipher has nothing to say at this point, but a derived one still has its shape
+		// to show, and ((0 - 0) = 0) / 9 = 0 reads as "this is what this cipher does" — worth more than blank space.
+		o = derivedBreakdownHtml(curCipher, "", 0, "", curCiphCol)
+		if (o === null) o = ""
 	} else {
 		o = ""
 	}
@@ -327,14 +388,15 @@ function updateCipherChart(curCipher) {
 
 	o += '<tr>'
 	o += '<td id="spaceChartBtn" style="font-size: 150%; font-weight: 500; '+curCiphFaintCol+'">-</td>' // Space
-	o += '<td id="capsNameChartBtn" colspan="' + (Math.ceil(curCipher.cArr.length / 2) - 2) + '">'
+	var chartCh = curCipher.chartChars() // one column per cipher unit, not per cArr entry (a wheel cipher's multi-letter units)
+	o += '<td id="capsNameChartBtn" colspan="' + (Math.ceil(chartCh.length / 2) - 2) + '">'
 	o += '<font style="font-size: 150%; font-weight: 500; '+curCiphCol+'">' + escHtml(curCipher.cipherName) + '</font>'
 	o += '</td>'
 	o += '<td id="backspaceChartBtn" style="font-size: 150%; font-weight: 500; '+curCiphFaintCol+'">&#8592;</td>' // Backspace
 	o += '</tr><tr>'
 
-	var halfL = curCipher.cArr.length / 2
-	for (var x = 0; x < curCipher.cArr.length; x++) {
+	var halfL = chartCh.length / 2
+	for (var x = 0; x < chartCh.length; x++) {
 		if (x - halfL == 0 || x - halfL == 0.5) {
 			o += '</tr><tr>'
 			for (var y = 0; y < x; y++) { // 2nd row (values)
@@ -342,14 +404,14 @@ function updateCipherChart(curCipher) {
 			}
 			o += '</tr><tr>'
 		}
-		o += (showCapsCipherChart && !curCipher.caseSensitive) ? '<td class="ChartChar" font style="'+curCiphCol+'">' + String.fromCodePoint(curCipher.cArr[x]).toUpperCase() + '</td>' : '<td class="ChartChar" font style="'+curCiphCol+'">' + String.fromCodePoint(curCipher.cArr[x]) + '</td>'
+		o += (showCapsCipherChart && !curCipher.caseSensitive) ? '<td class="ChartChar" font style="'+curCiphCol+'">' + chartCh[x].toUpperCase() + '</td>' : '<td class="ChartChar" font style="'+curCiphCol+'">' + chartCh[x] + '</td>'
 	}
-	if (curCipher.cArr.length % 2 == 1) { o += '<td class="ChartChar" font style="'+curCiphCol+'"></td>' } // empty character cell to make even rows
+	if (chartCh.length % 2 == 1) { o += '<td class="ChartChar" font style="'+curCiphCol+'"></td>' } // empty character cell to make even rows
 	o += '</tr><tr>'
 	for (y; y < x; y++) {
 		o += '<td class="ChartVal">' + curCipher.vArr[y] + '</td>' // 4th row (values)
 	}
-	if (curCipher.cArr.length % 2 == 1) { o += '<td class="ChartVal"></td>' } // empty value cell to make even rows
+	if (chartCh.length % 2 == 1) { o += '<td class="ChartVal"></td>' } // empty value cell to make even rows
 	o += '</tr></tbody></table>'
 
 	document.getElementById("ChartSpot").innerHTML = o
@@ -381,12 +443,13 @@ function updateCipherChartGemCard(impName = breakCipher) {
 	}
 	o += '<tbody><tr>'
 
-	o += '<td colspan="' + curCipher.cArr.length + '">'
+	var chartCh = curCipher.chartChars() // one column per cipher unit, not per cArr entry
+	o += '<td colspan="' + chartCh.length + '">'
 	o += '<font style="font-size: 150%; font-weight: 500; '+curCiphCol+'">' + escHtml(curCipher.cipherName) + '</font>'
 	o += '</td></tr><tr>'
 
-	var halfL = curCipher.cArr.length / 2
-	for (var x = 0; x < curCipher.cArr.length; x++) {
+	var halfL = chartCh.length / 2
+	for (var x = 0; x < chartCh.length; x++) {
 		if (x - halfL == 0 || x - halfL == 0.5) {
 			o += '</tr><tr>'
 			for (var y = 0; y < x; y++) { // 2nd row (values)
@@ -394,14 +457,14 @@ function updateCipherChartGemCard(impName = breakCipher) {
 			}
 			o += '</tr><tr>'
 		}
-		o += '<td class="ChartChar" font style="'+curCiphCol+'">' + String.fromCodePoint(curCipher.cArr[x]) + '</td>'
+		o += '<td class="ChartChar" font style="'+curCiphCol+'">' + chartCh[x] + '</td>'
 	}
-	if (curCipher.cArr.length % 2 == 1) { o += '<td class="ChartChar" font style="'+curCiphCol+'"></td>' } // empty character cell to make even rows
+	if (chartCh.length % 2 == 1) { o += '<td class="ChartChar" font style="'+curCiphCol+'"></td>' } // empty character cell to make even rows
 	o += '</tr><tr>'
 	for (y; y < x; y++) {
 		o += '<td class="ChartVal">' + curCipher.vArr[y] + '</td>' // 4th row (values)
 	}
-	if (curCipher.cArr.length % 2 == 1) { o += '<td class="ChartVal"></td>' } // empty value cell to make even rows
+	if (chartCh.length % 2 == 1) { o += '<td class="ChartVal"></td>' } // empty value cell to make even rows
 	o += '</tr></tbody></table>'
 
 	document.getElementById("ChartSpot").innerHTML = o

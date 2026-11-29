@@ -19,6 +19,80 @@ class cipher { // cipher constructor class
 		// breakdown box can show the working. The values in vArr are the real ones; nothing here changes a result.
 		this.derivation = derivation
 		this.cp = []; this.cv = []; this.sumArr = [] // cp - character position, cv - character value, sumArr - phrase gematria value
+
+		// A "wheel" cipher substitutes symbols rather than adding numbers, so its
+		// values are strings: "12.", "E", "☉". Detected rather than declared,
+		// so imported ciphers work without an extra constructor argument.
+		this.wheelCipher = false
+		for (var wi = 0; wi < ciphValues.length; wi++) {
+			if (typeof ciphValues[wi] !== "number") { this.wheelCipher = true; break }
+		}
+		if (this.wheelCipher) this.buildWheelSequences()
+	}
+
+	// Wheel ciphers can map multi-character units ("ch", "sch", "qu"), which a
+	// flat cArr cannot express. Those are encoded as a leading sequence length
+	// followed by fixed-width groups of codepoints padded with 0, so
+	// [2, 99,104, 100,0] means "ch" then "d". A plain one-codepoint-per-value
+	// array is left as it is. (NetVoid's wheel engine, ported 2026-11-29.)
+	buildWheelSequences() {
+		var seqLen = this.cArr[0]
+		var body = this.cArr.slice(1)
+		this.wheelSeq = []
+
+		if (seqLen >= 1 && seqLen <= 6 && body.length === seqLen * this.vArr.length) {
+			for (var i = 0; i < this.vArr.length; i++) {
+				var unit = ""
+				for (var j = 0; j < seqLen; j++) {
+					var cp = body[i * seqLen + j]
+					if (cp > 0) unit += String.fromCodePoint(cp) // 0 is padding
+				}
+				this.wheelSeq.push(unit)
+			}
+		} else { // not sequence-encoded, one codepoint per value
+			for (var k = 0; k < this.cArr.length; k++) {
+				this.wheelSeq.push(String.fromCodePoint(this.cArr[k]))
+			}
+		}
+
+		this.wheelMaxLen = 1
+		for (var m = 0; m < this.wheelSeq.length; m++) {
+			if (this.wheelSeq[m].length > this.wheelMaxLen) this.wheelMaxLen = this.wheelSeq[m].length
+		}
+	}
+
+	// The cipher chart draws one column per unit, which is not the same as one
+	// column per cArr entry: a sequence-encoded cipher stores a length header
+	// and NUL padding that must never be drawn, and its multi-character units
+	// ("ch", "sch") span several codepoints. wheelSeq already holds the real
+	// units, so charts pair up with vArr the way they always did.
+	chartChars() {
+		if (this.wheelCipher && this.wheelSeq) return this.wheelSeq
+		var out = []
+		for (var i = 0; i < this.cArr.length; i++) out.push(String.fromCodePoint(this.cArr[i]))
+		return out
+	}
+
+	// Greedy longest-match substitution. Longest first so "ch" wins over "c"
+	// when both are defined.
+	calcWheel(gemPhrase) {
+		var out = ""
+		var i = 0
+		while (i < gemPhrase.length) {
+			var hit = -1, len = 0
+			for (var L = this.wheelMaxLen; L >= 1; L--) {
+				var idx = this.wheelSeq.indexOf(gemPhrase.substr(i, L))
+				if (idx > -1) { hit = idx; len = L; break }
+			}
+			if (hit > -1) {
+				out += this.vArr[hit]
+				i += len
+			} else {
+				if (gemPhrase.charAt(i) === " ") out += " " // keep word breaks
+				i++
+			}
+		}
+		return out
 	}
 
 	calcGematria(gemPhrase) { // calculate gematria of a phrase
@@ -30,6 +104,10 @@ class cipher { // cipher constructor class
 		if (this.diacriticsAsRegular) gemPhrase = gemPhrase.normalize('NFD').replace(/[\u0300-\u036f]/g, "")
 		if (this.caseSensitive == false) gemPhrase = gemPhrase.toLowerCase()
 		if (this.ignoreDigits) gemPhrase = gemPhrase.replace(/[0-9]/g, "")
+
+		// substitution ciphers return text, so they bypass every numeric path
+		// below, including the digit handling at the end
+		if (this.wheelCipher) return this.calcWheel(gemPhrase)
 
 		if (optGemSubstitutionMode) { // each character is substituted with a correspondent value
 			for (i = 0; i < gemPhrase.length; i++) {
@@ -99,6 +177,18 @@ class cipher { // cipher constructor class
 
 		// character positions, character values, current number (if char is a digit)
 		this.cp = []; this.cv = []; this.curNum = ""; this.LetterCount = 0
+
+		if (this.wheelCipher) {
+			// No per-character grid for a substitution cipher: wordSum starts at 0
+			// and would concatenate onto the symbols. The compact line shows the
+			// substituted phrase instead, which is the useful readout.
+			var src = (this.caseSensitive === false) ? gemPhrase.toLowerCase() : gemPhrase
+			if (this.diacriticsAsRegular) src = src.normalize('NFD').replace(/[\u0300-\u036f]/g, "")
+			this.LetterCount = src.replace(/\s/g, "").length
+			this.WordCount = src.trim().length ? src.trim().split(/\s+/).length : 0
+			this.sumArr = [this.calcWheel(src)]
+			return
+		}
 
 		this.sumArr = []; wordSum = 0
 		for (i = 0; i < gemPhrase.length; i++) {
@@ -237,15 +327,30 @@ function parseCipherArgs(argStr) {
 	try { args = JSON.parse("[" + argStr + "]") } catch (e) { return null }
 	if (!Array.isArray(args) || args.length < 7 || args.length > 12) return null // 11, 12 = derivation (ignored), ignoreDigits
 	var isIntArr = function (a) { return Array.isArray(a) && a.every(function (x) { return Number.isInteger(x) }) }
-	var isNumArr = function (a) { return Array.isArray(a) && a.every(function (x) { return typeof x === "number" && isFinite(x) }) }
+	var isValArr = function (a) { return Array.isArray(a) && a.every(function (x) { return (typeof x === "number" && isFinite(x)) || typeof x === "string" }) } // numbers, or strings for a wheel (symbol) cipher
 	var isBoolOrAbsent = function (b) { return b === undefined || typeof b === "boolean" }
 	if (typeof args[0] !== "string" || typeof args[1] !== "string") return null // name, category
 	if (![2, 3, 4].every(function (i) { return typeof args[i] === "number" && isFinite(args[i]) })) return null // H, S, L
-	if (!isIntArr(args[5]) || !isNumArr(args[6]) || args[5].length !== args[6].length) return null // charcodes, numeric values
+	// a sequence-encoded wheel cipher (multi-letter units) stores a length header + fixed-width codepoint groups, so its
+	// character array is longer than its value array: [seqLen, ...seqLen codepoints per value]
+	var isWheel = args[6].some(function (x) { return typeof x === "string" })
+	var seqLen = args[5][0]
+	var lengthsOk = args[5].length === args[6].length ||
+		(isWheel && Number.isInteger(seqLen) && seqLen >= 1 && seqLen <= 6 && args[5].length === 1 + seqLen * args[6].length)
+	if (!isIntArr(args[5]) || !isValArr(args[6]) || !lengthsOk) return null // charcodes, values
+	if (args[5].length === 0) return null // a cipher with no characters divides by zero in the chart renderer
 	if (![7, 8, 9].every(function (i) { return isBoolOrAbsent(args[i]) })) return null // flags (constructor defaults apply when absent)
 	if (args[10] !== undefined && args[10] !== null && typeof args[10] !== "object") return null // derivation placeholder
 	if (!isBoolOrAbsent(args[11])) return null // ignoreDigits
+	// wheel values are drawn into the page (the strip, the breakdown line, the tables) — the one door every imported
+	// cipher comes through takes the markup-breaking characters out, rather than trusting every sink to escape
+	for (var k = 0; k < args[6].length; k++) if (typeof args[6][k] === "string") args[6][k] = cipherSafeText(args[6][k])
 	return args
+}
+
+// Strips < > " ` and defuses an & that would spell an entity (&quot; → ＆quot;); a lone & stays ("Sun & Moon").
+function cipherSafeText(s) {
+	return String(s).replace(/[<>"`]/g, "").replace(/&(?=#?[a-z0-9]+;?)/gi, "\uFF06")
 }
 
 function cipherFromExport(argStr) { // → a cipher, or null when the text is not a well-formed cipher argument list
