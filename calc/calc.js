@@ -239,7 +239,7 @@ function displayCalcNotification(msg, timeMs = 1000) {
   }
   var alertDiv = $("<div />").appendTo("body");
   alertDiv.attr("id", "calcNotification");
-  alertDiv.html("<span>" + msg + "</span>");
+  alertDiv.html("<span>" + escHtml(msg) + "</span>"); // every caller passes plain text (config welcomeMessage/loadedMessage included)
   setTimeout(function () {
     alertDiv.remove();
   }, timeMs);
@@ -491,7 +491,7 @@ function createAboutMenu() {
   if (c.aboutLinks && c.aboutLinks.length > 0) {
     for (var i = 0; i < c.aboutLinks.length; i++) {
       var link = c.aboutLinks[i];
-      o += '<input class="intBtn" type="button" value="' + link.text + '" onclick="window.open(\'' + link.url + '\', \'_blank\')">';
+      o += '<input class="intBtn" type="button" value="' + escHtml(link.text) + '" onclick="openAboutLink(' + escHtml(JSON.stringify(link.url)) + ')">';
       o += '<div style="margin: 0.5em;"></div>';
     }
   } else {
@@ -508,9 +508,9 @@ function createAboutMenu() {
     for (var j = 0; j < c.credits.length; j++) {
       var cr = c.credits[j];
       if (cr.url) {
-        o += '<div style="margin: 0.3em 0;"><a href="' + cr.url + '" target="_blank" style="color: var(--font-white-1); text-decoration: none;">' + cr.name + '</a> — ' + cr.role + '</div>';
+        o += '<div style="margin: 0.3em 0;"><a href="' + escHtml(cr.url) + '" target="_blank" rel="noopener noreferrer" style="color: var(--font-white-1); text-decoration: none;">' + escHtml(cr.name) + '</a> — ' + escHtml(cr.role) + '</div>';
       } else {
-        o += '<div style="margin: 0.3em 0;">' + cr.name + ' — ' + cr.role + '</div>';
+        o += '<div style="margin: 0.3em 0;">' + escHtml(cr.name) + ' — ' + escHtml(cr.role) + '</div>';
       }
     }
     o += '</div>';
@@ -518,6 +518,13 @@ function createAboutMenu() {
 
   o += "</div></div>";
   document.getElementById("calcOptionsPanel").innerHTML = o;
+}
+
+// About-menu link opener: the URL arrives as a JSON string literal (escaped for the attribute at render), so a
+// config URL with quotes cannot break out of the handler. The production tree has the same helper in boot.js
+// (delegated data-click form); keep the two in step.
+function openAboutLink(url) {
+  try { window.open(url, "_blank", "noopener,noreferrer"); } catch (e) {}
 }
 
 function gotoGitHubRepo() {

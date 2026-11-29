@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.6.3
+
+### Security
+- **Config strings are escaped at render (`escHtml`).** The About menu wrote the `aboutLinks` text and URLs and
+  the `credits` names, URLs and roles into the page as HTML, the logo wrote `siteName` letter by letter as HTML,
+  and the notification box wrote `welcomeMessage` / `loadedMessage` as HTML. All of them now render as literal
+  text, and an About button opens its URL through `openAboutLink()` instead of an inline `window.open` string.
+  `config.js` is the site operator's own file, so this closes a hardening gap rather than an exposure to
+  visitors. No database or settings changes.
+
 ## v2.6.2
 
 ### Added

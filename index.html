@@ -16,7 +16,7 @@
   <!-- html2canvas v1.0.0-alpha.12 -->
 
   <script src="calc/gematria.js?v=3"></script>
-  <script src="calc/calc.js?v=21"></script>
+  <script src="calc/calc.js?v=22"></script>
   <script src="calc/init-variables.js?v=12"></script>
   <script src="calc/ciphers.js?v=7"></script>
 
@@ -60,7 +60,7 @@
           var el = document.getElementById("logoText");
           el.style.cssText = "color:"+color+";text-shadow:"+glow+";font-family:'Courier New',monospace;font-weight:bold;font-size:250%;letter-spacing:3px;cursor:default;";
           if (c.logoHoverMatrix !== false) {
-            el.innerHTML = name.split("").map(function(ch){ return '<span class="logoLetter">'+ch+'</span>'; }).join("");
+            el.innerHTML = name.split("").map(function(ch){ return '<span class="logoLetter">'+escHtml(ch)+'</span>'; }).join("");
           } else {
             el.textContent = name;
           }
