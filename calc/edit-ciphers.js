@@ -9,26 +9,26 @@ function toggleEditCiphersMenu() {
 		editCiphersMenuOpened = true
 		
 		var o = '<div class="editCiphersContainer">'
-		o += '<input class="closeMenuBtn" type="button" value="&#215;" onclick="closeAllOpenedMenus()">'
+		o += '<input class="closeMenuBtn" type="button" value="&#215;" data-click="closeAllOpenedMenus">'
 
 		o += '<table class="custCipherMainTable"><tbody>'
-		o += '<tr><td style="text-align: center; padding: 0em 1em 1em 0em;"><input id="custCipherNameInput" type="text" autocomplete="off" oninput="checkCustCipherName()" placeholder="Cipher Name"></td>'
+		o += '<tr><td style="text-align: center; padding: 0em 1em 1em 0em;"><input id="custCipherNameInput" type="text" autocomplete="off" data-input="checkCustCipherName" placeholder="Cipher Name"></td>'
 		o += '<td style="text-align: center; padding: 0em 0em 1em 0em;"><input id="custCipherCatInput" type="text" autocomplete="off" placeholder="Category"></td></tr>'
-		o += '<tr><td colspan=2><input id="custCipherAlphabet" type="text" autocomplete="off" oninput="createIndLetterControls()" placeholder="Characters (abc)"></td></tr>'
-		o += '<tr><td colspan=2><textarea id="custCipherGlobVals" type="text" autocomplete="off" oninput="createIndLetterControls()" placeholder="Values (1,2,3)"></textarea></td></tr>'
+		o += '<tr><td colspan=2><input id="custCipherAlphabet" type="text" autocomplete="off" data-input="createIndLetterControls" placeholder="Characters (abc)"></td></tr>'
+		o += '<tr><td colspan=2><textarea id="custCipherGlobVals" type="text" autocomplete="off" data-input="createIndLetterControls" placeholder="Values (1,2,3)"></textarea></td></tr>'
 		o += '</tbody></table>'
 
 		o += '<div>' // container for checkboxes
 		var IDMstate = ""
 		if (ignoreDiarciticsCustom) IDMstate = "checked" // checkbox state
-		o += '<div id="diacrChkbox"><label class="chkLabel optionElementLabel">Ignore Diacritical Marks (é=e)<input type="checkbox" id="chkbox_IDM" onclick="conf_IDM()" '+IDMstate+'><span class="custChkBox"></span></label></div>'
+		o += '<div id="diacrChkbox"><label class="chkLabel optionElementLabel">Ignore Diacritical Marks (é=e)<input type="checkbox" id="chkbox_IDM" data-click="conf_IDM" '+IDMstate+'><span class="custChkBox"></span></label></div>'
 		var CSstate = ""
 		if (caseSensitiveCustom) CSstate = "checked" // checkbox state
-		o += '<div id="caseSensChkbox"><label class="chkLabel optionElementLabel">Case Sensitive Cipher<input type="checkbox" id="chkbox_CS" onclick="conf_CS()" '+CSstate+'><span class="custChkBox"></span></label></div>'
+		o += '<div id="caseSensChkbox"><label class="chkLabel optionElementLabel">Case Sensitive Cipher<input type="checkbox" id="chkbox_CS" data-click="conf_CS" '+CSstate+'><span class="custChkBox"></span></label></div>'
 		o += '</div>' // close
 
 		o += '<div id="custCipherIndCtrls"></div>' // individual characters controls
-		o += '<div id="custCipherButtonArea"><input class="ciphEditBtn" type="button" value="Add New Cipher" onclick="addNewCipherAction()"></div>' // buttons
+		o += '<div id="custCipherButtonArea"><input class="ciphEditBtn" type="button" value="Add New Cipher" data-click="addNewCipherAction"></div>' // buttons
 		o += '</div>'
 
 		document.getElementById("editCiphersMenuArea").innerHTML += o // add element to page
@@ -57,12 +57,12 @@ function checkCustCipherName() { // redraw add/update cipher button
 
 	var o = ""
 	if (updFlag) { // cipher exists
-		o += '<input class="ciphEditBtn" type="button" value="Update Existing Cipher" onclick="addNewCipherAction()">'
-		o += '<input class="ciphEditBtn" type="button" value="New Random Color" onclick="addNewCipherAction(true)">'
-		o += '<input class="ciphEditBtn" type="button" value="Delete Cipher" onclick="deleteCipherAction()">'
+		o += '<input class="ciphEditBtn" type="button" value="Update Existing Cipher" data-click="addNewCipherAction">'
+		o += '<input class="ciphEditBtn" type="button" value="New Random Color" data-click="addNewCipherAction" data-args="[true]">'
+		o += '<input class="ciphEditBtn" type="button" value="Delete Cipher" data-click="deleteCipherAction">'
 		document.getElementById("custCipherButtonArea").innerHTML = o
 	} else {
-		o += '<input class="ciphEditBtn" type="button" value="Add New Cipher" onclick="addNewCipherAction()">'
+		o += '<input class="ciphEditBtn" type="button" value="Add New Cipher" data-click="addNewCipherAction">'
 		document.getElementById("custCipherButtonArea").innerHTML = o
 	}
 }
@@ -118,8 +118,8 @@ function createIndLetterControls() {
 		var chk = ""
 		if (charsInCurRow < charsInRow) { // until number of ciphers in row equals number of columns
 			o += '<td><table class="custCharIndTable"><tbody>'
-			o += '<tr><td class="custCharIndLabel"><input id="custChar'+i+'" type="text" autocomplete="off" oninput="changeIndLetter('+i+')" class="custCharInd" value="'+customChars[i]+'"></input></td></tr>'
-			o += '<tr><td><input id="chVal'+i+'" type="text" autocomplete="off" oninput="changeIndLetterValue('+i+')" class="custCharIndValue" value="'+curCharVal+'"></input></div></center></td></tr>'
+			o += '<tr><td class="custCharIndLabel"><input id="custChar'+i+'" type="text" autocomplete="off" data-input="changeIndLetter" data-args="['+i+']" class="custCharInd" value="'+customChars[i]+'"></input></td></tr>'
+			o += '<tr><td><input id="chVal'+i+'" type="text" autocomplete="off" data-input="changeIndLetterValue" data-args="['+i+']" class="custCharIndValue" value="'+curCharVal+'"></input></div></center></td></tr>'
 			o += '</tbody></table></td>'
 			charsInCurRow++
 		}

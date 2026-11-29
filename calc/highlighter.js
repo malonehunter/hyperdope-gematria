@@ -217,7 +217,7 @@ function removeNotMatchingPhrases() {
 		updateEnabledCipherTable() // update ciphers
 	}
 	
-	var o = '<input id="btn-clear-active-filter" type="button" value="X" onclick="removeActiveFilter();displayCipherCatDetailed(cCat[0]);"/>'
+	var o = '<input id="btn-clear-active-filter" type="button" value="X" data-click="clearFilterShowFirstCat"/>'
 	$("#clearFilterButton").html(o) // clear active filter button
 	
 	autoHistoryTableLayout()
@@ -510,3 +510,5 @@ function tdToggleHighlight(val){ // click on value in history table to toggle hi
 	document.getElementById("highlightBox").value += val // append clicked value to Highlight textbox
 	if (!optHltSameCipher) { updateHistoryTable(); } else { updateHistoryTableSameCiphMatch(); }
 };
+
+function clearFilterShowFirstCat() { removeActiveFilter(); displayCipherCatDetailed(cCat[0]); } // was an inline handler (CSP refactor)

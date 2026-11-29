@@ -308,7 +308,7 @@ function updateDatabaseQueryTable(stPos = 0, dItems, scrollBarEvent = false) { /
 		if (queryResult.length % dbPageItems == 0) sliderMax -= 1 // if total is divisible, no pagination for last element
 		curSliderPos = Math.round(curPos/dbPageItems)
 		ms = '<div id="queryHeaderBar" style="cursor:pointer;">'
-		ms += '<div id="queryCloseBtn" onclick="event.stopPropagation();clearDatabaseQueryTable()" title="Close">&times;</div>'
+		ms += '<div id="queryCloseBtn" data-click="clearDatabaseQueryTable" title="Close">&times;</div>'
 		ms += '<div id="queryMinBtn">_</div>'
 		ms += '</div>'
 		ms += '<input type="range" min="0" max="'+sliderMax+'" value="'+curSliderPos+'" class="qSlider" id="queryScrollbar">' // slider/scrollbar
@@ -334,9 +334,9 @@ function updateDatabaseQueryTable(stPos = 0, dItems, scrollBarEvent = false) { /
 			ms += queryResult.length.toLocaleString('en')+' matches'
 			ms += '<br><br>'
 			ms += '<div style="display: inline-flex;">'
-			ms += '<input class="queryPageBtn" id="queryPrevPageBtn" type="button" value="<" onclick="queryShowPrevPage()">'
+			ms += '<input class="queryPageBtn" id="queryPrevPageBtn" type="button" value="<" data-click="queryShowPrevPage">'
 			ms += '<input id="queryPosInput" type="tel" autocomplete="off" value="'+curPos+'">'
-			ms += '<input class="queryPageBtn" id="queryNextPageBtn" type="button" value=">" onclick="queryShowNextPage()">'
+			ms += '<input class="queryPageBtn" id="queryNextPageBtn" type="button" value=">" data-click="queryShowNextPage">'
 			ms += '</div>'
 			ms += '<br>-'
 			ms += '<br>'+nextBlock

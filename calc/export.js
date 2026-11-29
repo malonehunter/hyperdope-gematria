@@ -1,3 +1,4 @@
+var _printPreview = null; // current print-image preview (CSP refactor)
 // ============================= Export =============================
 
 function openImageWindow(element, imgName = "", sRatio = window.devicePixelRatio, refresh = false) { // sRatio is scaling, refresh - update the image only
@@ -41,7 +42,7 @@ function openImageWindow(element, imgName = "", sRatio = window.devicePixelRatio
 				showPrintImagePreview(imageDataURL, imgName, element, sRatio) // show preview panel
 			} else {
 				$('#imgData').attr("src", imageDataURL) // update image only
-				$('#downImgBtn').attr("onclick", "download('"+imgName+"', '"+imageDataURL+"')")
+				_printPreview.imageDataURL = imageDataURL
 			}
 		});
 	}
@@ -105,12 +106,13 @@ function trimCanvas(c) { // remove transparent pixels
 }
 
 function showPrintImagePreview(imageDataURL, imgName, element, sRatio) {
-	$('<div id="darkOverlay" onclick="closePrintImagePreview()"></div>').appendTo('body'); // overlay
+	_printPreview = { imageDataURL: imageDataURL, imgName: imgName, element: element, sRatio: sRatio }; // for the delegated Save/Refresh actions
+	$('<div id="darkOverlay" data-click="closePrintImagePreview"></div>').appendTo('body'); // overlay
 
 	var o = '<div class="printImageContainer">'
 	o += '<center><div class="prevBtnArea">'
-	o += '<input id="downImgBtn" type="button" value="Save Image" onclick="download(&#39;'+imgName+'&#39;, &#39;'+imageDataURL+'&#39;)">' // &#39; - single quote
-	o += '<input class="refreshImgBtn" type="button" value="Refresh" onclick="openImageWindow(&#39;'+element+'&#39;, &#39;'+imgName+'&#39;, +&#39;'+sRatio+'&#39;, true);">'
+	o += '<input id="downImgBtn" type="button" value="Save Image" data-click="downloadPreviewImage">' // &#39; - single quote
+	o += '<input class="refreshImgBtn" type="button" value="Refresh" data-click="refreshPreviewImage">'
 	o += '</div></center>'
 	o += '<div class="imgDataArea"><img id="imgData" src="'+imageDataURL+'"></div>'
 	o += '</div>'
@@ -424,3 +426,7 @@ function HSVtoRGB(h, s, v) {
 	}
 	return 'rgb('+Math.round(r * 255)+','+Math.round(g * 255)+','+Math.round(b * 255)+')'
 }
+
+// inline-handler wrappers (CSP refactor: were on*= in the image preview)
+function downloadPreviewImage() { if (_printPreview) download(_printPreview.imgName, _printPreview.imageDataURL); }
+function refreshPreviewImage() { if (_printPreview) openImageWindow(_printPreview.element, _printPreview.imgName, _printPreview.sRatio, true); }

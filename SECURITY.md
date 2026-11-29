@@ -18,7 +18,9 @@ This is a **client-side** calculator: static HTML, CSS, and JavaScript with no b
 accounts. It runs entirely in the visitor's browser. The most relevant issue class is therefore
 **cross-site scripting (XSS)** — untrusted text (a typed phrase, an imported cipher/settings/history
 file, or a custom cipher name) reaching the DOM as markup. All user-supplied text is escaped at
-render (`escHtml`) and cipher/settings imports are parsed as data, never `eval`'d.
+render (`escHtml`), so are the operator's own `config.js` strings (v2.6.3), and cipher/settings imports are
+parsed as data, never `eval`'d. Since v2.7.0 the page also runs under a strict Content-Security-Policy
+(no inline script), which turns a missed sink into a console violation instead of code running.
 
 In scope: XSS and injection in the calculator code; unsafe handling of imported files; anything that
 lets one file or link run code in a user's browser at this origin.
@@ -28,9 +30,14 @@ Out of scope: how a given operator deploys or hosts a copy (serve only the built
 
 ## Deploying safely
 
-If you self-host, serve the **page files only** behind a static web server, ideally with a
-Content-Security-Policy. Do not expose the repository's `.git` directory or tooling from your web
-root.
+The page ships with a strict Content-Security-Policy as a `<meta http-equiv>` tag in `index.html`
+(`script-src 'self'`, no `'unsafe-inline'`). It holds because the page carries no inline script and no
+`on*=` handlers: `calc/boot.js` wires every control, and the injected menus use `data-click` /
+`data-input` / `data-change` action names that must be on the whitelist (`ALLOWED`) in `boot.js`. Keep it
+that way — a pasted-in `<script>` (analytics, a widget) is refused until its host is added to `script-src`,
+and bookmarklets do not run on the page. A server can send the same policy as a response header, which also
+allows `frame-ancestors`; `docs/hosting.md` has the nginx / Apache / Caddy lines. Serve the **page files
+only**: never expose the repository's `.git` directory or `tools/` from your web root.
 
 ## Supported versions
 

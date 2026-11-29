@@ -191,12 +191,51 @@ a:active {
 /* ########################################## */
 
 #calcMain {
+  position: relative; /* anchors the top-left parent-brand mark */
   overflow: overlay; /* prevent page scroll in Query Table */
   height: 100%;
 }
 
 #calcMain #calcLogo {
   padding-top: 15px;
+}
+
+/* Masthead wordmark: "Hyperdope" in the logo letterforms + a small "cypher" product-line descriptor
+   beside it (owner 2026-09-28). Text comes from config.js logoWordmark / logoDescriptor via boot.js.
+   The descriptor inherits the wordmark colour, drops the glow, and takes the UI mono font so it
+   bridges the mark and the phrase box below. */
+#calcMain #logoDescriptor {
+  display: inline-block;
+  margin-left: 0.55em;
+  font-family: var(--font-family-mono), "Roboto Mono", monospace;
+  font-size: 38%;
+  font-weight: 500;
+  letter-spacing: 0.35em;
+  text-transform: lowercase;
+  text-shadow: none;
+  opacity: 0.8;
+  vertical-align: baseline;
+  cursor: default;
+}
+
+/* Parent brand: the Hyperdope wordmark above the hypercypher wordmark, linking home. Sized like
+   hyperdope.com's own header (130px desktop). A block with the image as a block so the global
+   a:link / a:hover underline never runs under the image; the page's 520px mobile viewport scales
+   it down again on phones. */
+#calcMain #parentBrand {
+  position: absolute; /* top-left, like the main site's header (owner 2026-09-28) */
+  top: 10px;
+  left: 14px;
+  display: block;
+  width: 130px;
+  line-height: 0;
+  border-bottom: 0;
+  z-index: 5;
+}
+#calcMain #parentBrand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 #calcMain #mainLogo a:link {
@@ -226,6 +265,19 @@ a:active {
   }
   #calcMain #calcLogo {
     padding-top: 15px;
+  }
+  #calcMain #parentBrand {
+    width: 100px;
+    top: 8px;
+    left: 8px;
+  }
+  /* phones: the descriptor drops under the wordmark so the wordmark line stays clear of the
+     top-left parent mark (beside it, "Hyperdope cypher" ran into the mark at 390 px) */
+  #calcMain #logoDescriptor {
+    display: block;
+    margin: -4px 0 0;
+    letter-spacing: 0.5em;
+    text-indent: 0.5em; /* optically centres the tracked text (trailing letter-space) */
   }
 }
 

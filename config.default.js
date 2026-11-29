@@ -13,6 +13,18 @@ var CALC_CONFIG = {
   logoHoverMatrix: true,                                      // flip letters to matrix font on hover
   faviconUrl: "res/favicon.png",
 
+  // Masthead text (display only; siteName/siteTitle keep their meaning everywhere else): a wordmark in the
+  // logo letterforms plus a small lowercase descriptor beside it. Empty => the logo shows siteName alone.
+  // Example: logoWordmark: "my brand", logoDescriptor: "cyphers",
+  logoWordmark: "",
+  logoDescriptor: "",
+
+  // Parent brand: a small mark at the top-left of the page linking a parent site, built by calc/boot.js from
+  // these values (DOM calls, never markup). imgUrl must be a path on this site (the CSP's img-src is 'self').
+  // null/omitted => no mark. Example:
+  // parentBrand: { url: "https://example.com", imgUrl: "res/my-mark.png", alt: "Example", width: 560, height: 111 },
+  parentBrand: null,
+
   // --- Messages ---
   welcomeMessage: "loading cypher database...",
   loadedMessage: "{count} entries × {ciphers} cyphers ready",

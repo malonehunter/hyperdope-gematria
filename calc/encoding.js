@@ -26,7 +26,7 @@ function toggleEncodingMenu(updateEncMenu = false, clearValues = false) {
 		var ciph_in_row = 0 // count ciphers in current row
 
 		var o = '<div class="colorControlsBG">'
-		o += '<input class="closeMenuBtn" type="button" value="&#215;" onclick="closeAllOpenedMenus()">'
+		o += '<input class="closeMenuBtn" type="button" value="&#215;" data-click="closeAllOpenedMenus">'
 
 		o += '<table id="encCipherTable" class="ciphToggleContainer">'
 		if (updateEncMenu) o = ''
@@ -77,8 +77,8 @@ function toggleEncodingMenu(updateEncMenu = false, clearValues = false) {
 
 		o += '<table class="globColCtrlTable" style="padding: 0em 0em 0em 1em;">'
 		o += '<tr>'
-		o += '<td><label class="chkLabel colLabelSmallEnc">Use Database (1 phrase)<input type="checkbox" id="chkbox_useDB1Phr" onclick="setEncodingMode(1)"'+DBChkState+'><span class="custChkBox"></span></label></td>'
-		o += '<td><label class="chkLabel colLabelSmallEnc">Use Database (2 phrases)<input type="checkbox" id="chkbox_useDB2Phr" onclick="setEncodingMode(2)"'+DBAltChkState+'><span class="custChkBox"></span></label></td>'
+		o += '<td><label class="chkLabel colLabelSmallEnc">Use Database (1 phrase)<input type="checkbox" id="chkbox_useDB1Phr" data-click="setEncodingMode" data-args="[1]"'+DBChkState+'><span class="custChkBox"></span></label></td>'
+		o += '<td><label class="chkLabel colLabelSmallEnc">Use Database (2 phrases)<input type="checkbox" id="chkbox_useDB2Phr" data-click="setEncodingMode" data-args="[2]"'+DBAltChkState+'><span class="custChkBox"></span></label></td>'
 		o += '</tr>'
 		o += '</table>'
 
@@ -86,8 +86,8 @@ function toggleEncodingMenu(updateEncMenu = false, clearValues = false) {
 
 		o += '<table class="globColCtrlTable">'
 		o += '<tr>'
-		o += '<td><input id="resetEncButton" class="intBtn" type="button" value="Clear Values Only" style="margin: 0em 0.5em; font-size: 75%;" onclick="toggleEncodingMenu(true, true)"></td>'
-		o += '<td><input id="resetEncButton" class="intBtn" type="button" value="Reset All Settings" style="margin: 0em 0.5em; font-size: 75%;" onclick="resetEncodingValues()"></td>'
+		o += '<td><input id="resetEncButton" class="intBtn" type="button" value="Clear Values Only" style="margin: 0em 0.5em; font-size: 75%;" data-click="toggleEncodingMenu" data-args="[true,true]"></td>'
+		o += '<td><input id="resetEncButton" class="intBtn" type="button" value="Reset All Settings" style="margin: 0em 0.5em; font-size: 75%;" data-click="resetEncodingValues"></td>'
 		o += '</tr>'
 		o += '</table>'
 
@@ -95,22 +95,22 @@ function toggleEncodingMenu(updateEncMenu = false, clearValues = false) {
 
 		o += '<table class="globColCtrlTable">'
 		o += '<tr>'
-		o += '<td><label class="chkLabel colLabelSmallEnc">Use Syllables<input type="checkbox" id="chkbox_useSylEnc" onclick="setEncodingMode(0)"'+SylChkState+'><span class="custChkBox"></span></label></td>'
-		o += '<td><label class="chkLabel colLabelSmallEnc">Odd Length<input type="checkbox" id="chkbox_encOddLength"'+OddLetChkState+SylParamChkState+' onclick="encOddLength = !encOddLength"><span class="custChkBox"></span></label></td>'
-		o += '<td><input type="number" step="1" min="0" max="50" value="'+encSylMaxPhrases+'" id="encMaxPhrases" class="colSlider colLabelSmallEnc" style="margin-right: 0.5em;" oninput="encSylMaxPhrases = document.getElementById(&quot;encMaxPhrases&quot;).value"'+SylParamChkState+'><span class="colLabelSmall">Phrases</span></td>'
+		o += '<td><label class="chkLabel colLabelSmallEnc">Use Syllables<input type="checkbox" id="chkbox_useSylEnc" data-click="setEncodingMode" data-args="[0]"'+SylChkState+'><span class="custChkBox"></span></label></td>'
+		o += '<td><label class="chkLabel colLabelSmallEnc">Odd Length<input type="checkbox" id="chkbox_encOddLength"'+OddLetChkState+SylParamChkState+' data-click="toggleEncOddLength"><span class="custChkBox"></span></label></td>'
+		o += '<td><input type="number" step="1" min="0" max="50" value="'+encSylMaxPhrases+'" id="encMaxPhrases" class="colSlider colLabelSmallEnc" style="margin-right: 0.5em;" data-input="syncEncMaxPhrases"'+SylParamChkState+'><span class="colLabelSmall">Phrases</span></td>'
 		o += '</tr>'
 		o += '</table>'
 
 		o += '<table class="globColCtrlTable">'
 		o += '<tr>'
 		o += '<td><span class="colLabelSmall">Alphabet</span></td>'
-		o += '<td><input type="text" autocomplete="off" placeholder="a,b,c,d,e,f" value="'+prevAlphStr+'" class="colSlider" id="encAlphabetBox" style="width: 300px;" oninput="encPrevAlphStr = document.getElementById(&quot;encAlphabetBox&quot;).value"'+SylParamChkState+'></td>'
+		o += '<td><input type="text" autocomplete="off" placeholder="a,b,c,d,e,f" value="'+prevAlphStr+'" class="colSlider" id="encAlphabetBox" style="width: 300px;" data-input="syncEncAlphabet"'+SylParamChkState+'></td>'
 		o += '</tr><tr>'
 		o += '<td><span class="colLabelSmall">Vowels</span></td>'
-		o += '<td><input type="text" autocomplete="off" placeholder="a,e,i,o,u,y" value="'+prevVowStr+'" class="colSlider" id="encVowelsBox" style="width: 300px;" oninput="encPrevVowStr = document.getElementById(&quot;encVowelsBox&quot;).value"'+SylParamChkState+'></td>'
+		o += '<td><input type="text" autocomplete="off" placeholder="a,e,i,o,u,y" value="'+prevVowStr+'" class="colSlider" id="encVowelsBox" style="width: 300px;" data-input="syncEncVowels"'+SylParamChkState+'></td>'
 		o += '</tr><tr>'
 		o += '<td><span class="colLabelSmall">Exclude</span></td>'
-		o += '<td><input type="text" autocomplete="off" placeholder="q,z,j,x,k,w,v,f" value="'+prevExcStr+'" class="colSlider" id="encExcludeBox" style="width: 300px;" oninput="encPrevExcLetStr = document.getElementById(&quot;encExcludeBox&quot;).value"'+SylParamChkState+'></td>'
+		o += '<td><input type="text" autocomplete="off" placeholder="q,z,j,x,k,w,v,f" value="'+prevExcStr+'" class="colSlider" id="encExcludeBox" style="width: 300px;" data-input="syncEncExclude"'+SylParamChkState+'></td>'
 		o += '</tr>'
 		o += '</table>'
 
@@ -118,9 +118,9 @@ function toggleEncodingMenu(updateEncMenu = false, clearValues = false) {
 
 		o += '<table class="globColCtrlTable">'
 		o += '<tr>'
-		o += '<td><input id="readValEncButton" class="intBtn" type="button" value="Read Values" style="margin: 0em 0.5em; font-size: 75%;" onclick="readEncodingValues()"></td>'
-		o += '<td><input id="subtractEncButton" class="intBtn" type="button" value="Subtract Values" style="margin: 0em 0.5em; font-size: 75%;" onclick="subtractEncodingValues()"></td>'
-		o += '<td><input id="startEncButton" class="intBtn" type="button" value="Find Phrases" style="margin: 0em 0.5em; font-size: 75%;" onclick="encodeGematria()"></td>'
+		o += '<td><input id="readValEncButton" class="intBtn" type="button" value="Read Values" style="margin: 0em 0.5em; font-size: 75%;" data-click="readEncodingValues"></td>'
+		o += '<td><input id="subtractEncButton" class="intBtn" type="button" value="Subtract Values" style="margin: 0em 0.5em; font-size: 75%;" data-click="subtractEncodingValues"></td>'
+		o += '<td><input id="startEncButton" class="intBtn" type="button" value="Find Phrases" style="margin: 0em 0.5em; font-size: 75%;" data-click="encodeGematria"></td>'
 		o += '</tr>'
 		o += '</table>'
 
@@ -687,3 +687,10 @@ function encodingFindSylMatch(encCiphValsArr, encCiphIndArr, encSylLimitSteps = 
 	
 	return null
 }
+
+// inline-handler wrappers (CSP refactor: were on*= in the encoding menu)
+function toggleEncOddLength() { encOddLength = !encOddLength; }
+function syncEncAlphabet() { encPrevAlphStr = document.getElementById("encAlphabetBox").value; }
+function syncEncExclude() { encPrevExcLetStr = document.getElementById("encExcludeBox").value; }
+function syncEncVowels() { encPrevVowStr = document.getElementById("encVowelsBox").value; }
+function syncEncMaxPhrases() { encSylMaxPhrases = document.getElementById("encMaxPhrases").value; }

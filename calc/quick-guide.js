@@ -7,7 +7,7 @@ function closePanel(el) {
 }
 
 function displayQuickstartGuide() {
-	$('<div id="darkOverlay" onclick="closePanel(&quot;.quickGuide&quot;)"></div>').appendTo('body'); // overlay
+	$('<div id="darkOverlay" data-click="closePanel" data-args="[&quot;.quickGuide&quot;]"></div>').appendTo('body'); // overlay
 
 	var o = '<div class="quickGuide">'
 	o += '<p><span class="qgBold2">Quickstart Guide</p>'
@@ -132,7 +132,7 @@ function displayQuickstartGuide() {
 }
 
 // function displayContactInfo() {
-// 	$('<div id="darkOverlay" onclick="closePanel(&quot;.contactInfo&quot;)"></div>').appendTo('body'); // overlay
+// 	$('<div id="darkOverlay" data-click="closePanel" data-args="[&quot;.contactInfo&quot;]"></div>').appendTo('body'); // overlay
 
 // 	var o = '<div class="contactInfo">'
 // 	o += '<p><span class="qgBold2">Contacts</p>'

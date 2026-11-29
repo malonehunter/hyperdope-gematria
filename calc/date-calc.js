@@ -127,7 +127,7 @@ function toggleDateCalcMenu() {
 		var d1 = new Date(saved_d1)
 
 		var o = '<div class="dateCalcContainer">'
-		o += '<input class="closeMenuBtn" type="button" value="&#215;" onclick="closeAllOpenedMenus()">'
+		o += '<input class="closeMenuBtn" type="button" value="&#215;" data-click="closeAllOpenedMenus">'
 
 		// table with date selection
 		o += '<table class="dateCalcTable"><tbody>'
@@ -164,13 +164,13 @@ function toggleDateCalcMenu() {
 		if (endDate == 1) endCheckedState = "checked"
 		if (endDate == -1) startCheckedState = "checked"
 		if (!endChkEnabled) { endCheckedState = "disabled"; startCheckedState = "disabled"; }
-		o += '<tr><td colspan=3 style="text-align: left;"><label class="chkLabel endDateLabel">Include End Date<input type="checkbox" id="chkbox_incEndDate" onclick="toggleEndDateCalc()" '+endCheckedState+'><span class="custChkBox"></span></label></td></tr>'
-		o += '<tr><td colspan=3 style="text-align: left;"><label class="chkLabel endDateLabel">Exclude Start Date<input type="checkbox" id="chkbox_excStartDate" onclick="toggleStartDateCalc()" '+startCheckedState+'><span class="custChkBox"></span></label></td></tr>'
+		o += '<tr><td colspan=3 style="text-align: left;"><label class="chkLabel endDateLabel">Include End Date<input type="checkbox" id="chkbox_incEndDate" data-click="toggleEndDateCalc" '+endCheckedState+'><span class="custChkBox"></span></label></td></tr>'
+		o += '<tr><td colspan=3 style="text-align: left;"><label class="chkLabel endDateLabel">Exclude Start Date<input type="checkbox" id="chkbox_excStartDate" data-click="toggleStartDateCalc" '+startCheckedState+'><span class="custChkBox"></span></label></td></tr>'
 
 		// add/subtract date
 		o += '<tr>'
 		o += '<td colspan=2 style="padding: 0.4em 0em;"><span class="dateInputLabel">Add/Subtract</span></td>'
-		o += '<td colspan=2 style="padding: 0.4em 0em;"><input class="intBtnResetDate" type="button" value="Reset All Dates" onclick="resetDateControls()"></td>'
+		o += '<td colspan=2 style="padding: 0.4em 0em;"><input class="intBtnResetDate" type="button" value="Reset All Dates" data-click="resetDateControls"></td>'
 		o += '</tr>'
 		o += '<tr>'
 		o += '<td><input id="offsetY" class="offsetDateInput" type="number" step="1" min="-9999" max="9999" value="'+offsetYMWD[0]+'"></td>'

@@ -2,3 +2,9 @@
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE application/json text/html text/plain text/css application/javascript
 </IfModule>
+
+# Content-Security-Policy as a response header (optional: index.html already carries the same policy as a
+# <meta> tag; the header form additionally allows frame-ancestors). Uncomment to send it; keep the two in step.
+# <IfModule mod_headers.c>
+#   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+# </IfModule>

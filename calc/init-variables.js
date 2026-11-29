@@ -127,6 +127,7 @@ $(document).ready(function(){
 
 	// Click/tap on header bar to toggle minimize
 	$("body").on("click", "#queryHeaderBar", function (e) {
+		if (e.target && e.target.closest && e.target.closest("#queryCloseBtn")) return; // close button runs its own action
 		e.stopPropagation();
 		toggleQueryMinimize();
 	});
@@ -277,7 +278,7 @@ $(document).ready(function(){
 			} else {
 				ignoreDiarciticsCustom = false;
 			}
-			var o = '<label class="chkLabel optionElementLabel">Ignore Diacritical Marks (é=e)<input type="checkbox" id="chkbox_IDM" onclick="conf_IDM()" '+IDMstate+'><span class="custChkBox"></span></label>'
+			var o = '<label class="chkLabel optionElementLabel">Ignore Diacritical Marks (é=e)<input type="checkbox" id="chkbox_IDM" data-click="conf_IDM" '+IDMstate+'><span class="custChkBox"></span></label>'
 			document.getElementById("diacrChkbox").innerHTML = o; // update element
 			
 			var CSstate = ""; // case sensitive state
@@ -287,7 +288,7 @@ $(document).ready(function(){
 			} else {
 				caseSensitiveCustom = false;
 			}
-			o = '<label class="chkLabel optionElementLabel">Case Sensitive Cipher<input type="checkbox" id="chkbox_CS" onclick="conf_CS()" '+CSstate+'><span class="custChkBox"></span></label>'
+			o = '<label class="chkLabel optionElementLabel">Case Sensitive Cipher<input type="checkbox" id="chkbox_CS" data-click="conf_CS" '+CSstate+'><span class="custChkBox"></span></label>'
 			document.getElementById("caseSensChkbox").innerHTML = o; // update element
 			
 			createIndLetterControls(); // update

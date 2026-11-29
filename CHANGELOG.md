@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.7.0
+
+### Changed
+- **One codebase with the production site: the page runs under a strict Content-Security-Policy.** `index.html`
+  carries `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">`.
+  There is no inline script and no `on*=` handler left on the page or in the injected menus: the new `calc/boot.js`
+  (loaded last) does the page bootstrap (loader fade, logo, progressive database loading) and wires every control —
+  the input row by `addEventListener`, the menus through one delegated dispatcher that runs only whitelisted action
+  names carried in `data-click` / `data-input` / `data-change` (+ `data-args`, a JSON array). A new control = the
+  `data-*` attribute AND its name in `ALLOWED` in `boot.js`. A server may send the same policy as a header
+  (`docs/hosting.md`).
+- **`?q=<phrase>` deep links.** A link with `?q=` loads the phrase into the box with its live values and PAUSES before
+  Enter (nothing is saved or matched until you press it); a compute mirrors the phrase into `?q=` (`replaceState`, no
+  history entry); emptying the box clears it. The phrase box caps at 500 characters.
+- **Masthead and parent brand from config.** `logoWordmark` / `logoDescriptor` (display-only masthead text) and
+  `parentBrand` (`{ url, imgUrl, alt, width, height }`: a small mark top-left linking a parent site, built with DOM
+  calls, never markup) — see `config.default.js`. Empty = the logo shows `siteName` alone and no mark.
+- `tools/handlers.py` converts handler syntax both ways (`check` / `to-data` / `to-inline` / `whitelist`) for
+  exchanging code with trees that still use inline handlers; `tools/ci/e2e.cjs`, the browser regression suite,
+  now ships in this tree; `docs/hosting.md` covers servers, gzip, the CSP as a header and the caveats.
+- README counts refreshed (97 ciphers, 82 English-applicable columns, 229,943 entries).
+
+### Upgrading
+Replace `index.html`, `calc/`, `tools/` and `config.default.js`; keep your `config.js` (nothing to add unless you
+want the masthead or parent-brand options). If you added your own inline handlers or a `<script>` snippet, convert
+them (`python3 tools/handlers.py to-data <file>`) or extend the policy — see `docs/hosting.md`.
+
 ## v2.6.3
 
 ### Security

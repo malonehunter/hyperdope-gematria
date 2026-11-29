@@ -290,16 +290,16 @@ function createCiphersMenu() {
 
   o += '<div class="ciphPresetRow">';
   o +=
-    '<input class="intBtn3 ciphPresetBtn" type="button" value="Empty" onclick="disableAllCiphers()">';
+    '<input class="intBtn3 ciphPresetBtn" type="button" value="Empty" data-click="disableAllCiphers">';
   o +=
-    '<input class="intBtn3 ciphPresetBtn" type="button" value="Base" onclick="enableBaseCiphers()">';
+    '<input class="intBtn3 ciphPresetBtn" type="button" value="Base" data-click="enableBaseCiphers">';
   if (typeof CALC_CONFIG !== 'undefined' && Array.isArray(CALC_CONFIG.recommendedCiphers) && CALC_CONFIG.recommendedCiphers.length > 0)
     o +=
-      '<input class="intBtn3 ciphPresetBtn" type="button" value="Curated" onclick="enableRecommendedCiphers()">';
+      '<input class="intBtn3 ciphPresetBtn" type="button" value="Curated" data-click="enableRecommendedCiphers">';
   o +=
-    '<input class="intBtn3 ciphPresetBtn" type="button" value="All (EN)" onclick="enableAllEnglishCiphers()">';
+    '<input class="intBtn3 ciphPresetBtn" type="button" value="All (EN)" data-click="enableAllEnglishCiphers">';
   o +=
-    '<input class="intBtn3 ciphPresetBtn" type="button" value="All" onclick="enableAllCiphers()">';
+    '<input class="intBtn3 ciphPresetBtn" type="button" value="All" data-click="enableAllCiphers">';
   o += "</div>";
 
   o +=
@@ -435,9 +435,9 @@ function displayCipherCatDetailed(curCat) {
   var o = "";
   if (navigator.maxTouchPoints > 1) {
     o +=
-      '<input class="intBtn3" type="button" value="Toggle Category" style="width: 100%; margin-top: 0.1em" onclick="toggleCipherCategory(&quot;' +
+      '<input class="intBtn3" type="button" value="Toggle Category" style="width: 100%; margin-top: 0.1em" data-click="toggleCipherCategory" data-args="[&quot;' +
       curCat +
-      '&quot;)">';
+      '&quot;]">';
     o += '<div style="padding: 0.25em;"></div>';
   }
   // Check if this is a custom config category
@@ -466,9 +466,9 @@ function displayCipherCatDetailed(curCat) {
         escHtml(cipherList[i].cipherName) +
         '<input type="checkbox" id="cipher_chkbox' +
         i +
-        '" onclick="toggleCipher(' +
+        '" data-click="toggleCipher" data-args="[' +
         i +
-        ')"' +
+        ']"' +
         chk +
         '><span class="custChkBox"></span></label></td>';
     }
@@ -491,15 +491,15 @@ function createAboutMenu() {
   if (c.aboutLinks && c.aboutLinks.length > 0) {
     for (var i = 0; i < c.aboutLinks.length; i++) {
       var link = c.aboutLinks[i];
-      o += '<input class="intBtn" type="button" value="' + escHtml(link.text) + '" onclick="openAboutLink(' + escHtml(JSON.stringify(link.url)) + ')">';
+      o += '<input class="intBtn" type="button" value="' + escHtml(link.text) + '" data-click="openAboutLink" data-args="[' + escHtml(JSON.stringify(link.url)) + ']">';
       o += '<div style="margin: 0.5em;"></div>';
     }
   } else {
-    o += '<input class="intBtn" type="button" value="GitHub Repository" onclick="gotoGitHubRepo()">';
+    o += '<input class="intBtn" type="button" value="GitHub Repository" data-click="gotoGitHubRepo">';
     o += '<div style="margin: 0.5em;"></div>';
   }
 
-  o += '<input class="intBtn" type="button" value="Quickstart Guide" onclick="displayQuickstartGuide()">';
+  o += '<input class="intBtn" type="button" value="Quickstart Guide" data-click="displayQuickstartGuide">';
 
   // Credits from config
   if (c.credits && c.credits.length > 0) {
@@ -518,13 +518,6 @@ function createAboutMenu() {
 
   o += "</div></div>";
   document.getElementById("calcOptionsPanel").innerHTML = o;
-}
-
-// About-menu link opener: the URL arrives as a JSON string literal (escaped for the attribute at render), so a
-// config URL with quotes cannot break out of the handler. The production tree has the same helper in boot.js
-// (delegated data-click form); keep the two in step.
-function openAboutLink(url) {
-  try { window.open(url, "_blank", "noopener,noreferrer"); } catch (e) {}
 }
 
 function gotoGitHubRepo() {
@@ -588,78 +581,78 @@ function createOptionsMenu() {
   if (optMatrixCodeRain) MCRstate = "checked"; // Matrix Code Rain
 
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Matrix Code Rain<input type="checkbox" id="chkbox_MCR" onclick="conf_MCR()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Matrix Code Rain<input type="checkbox" id="chkbox_MCR" data-click="conf_MCR" ' +
     MCRstate +
     '><span class="custChkBox"></span></label></div>';
   o += '<div style="margin: 1em"></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Cross Cipher Match<input type="checkbox" id="chkbox_CCM" onclick="conf_CCM()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Cross Cipher Match<input type="checkbox" id="chkbox_CCM" data-click="conf_CCM" ' +
     CCMstate +
     '><span class="custChkBox"></span></label></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Same Cipher Match<input type="checkbox" id="chkbox_SCM" onclick="conf_SCM()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Same Cipher Match<input type="checkbox" id="chkbox_SCM" data-click="conf_SCM" ' +
     SCMstate +
     '><span class="custChkBox"></span></label></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Show Only Matching<input type="checkbox" id="chkbox_SOM" onclick="conf_SOM()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Show Only Matching<input type="checkbox" id="chkbox_SOM" data-click="conf_SOM" ' +
     SOMstate +
     '><span class="custChkBox"></span></label></div>';
   o += '<div style="margin: 1em"></div>';
   o +=
-    '<div class="optionElement" id="showExtraCiphOption"><label class="chkLabel ciphCheckboxLabel2">Show Extra Ciphers<input type="checkbox" id="chkbox_SEC" onclick="conf_SEC()" ' +
+    '<div class="optionElement" id="showExtraCiphOption"><label class="chkLabel ciphCheckboxLabel2">Show Extra Ciphers<input type="checkbox" id="chkbox_SEC" data-click="conf_SEC" ' +
     SECstate +
     '><span class="custChkBox"></span></label></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Ignore Comments [...]<input type="checkbox" id="chkbox_APC" onclick="conf_APC()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Ignore Comments [...]<input type="checkbox" id="chkbox_APC" data-click="conf_APC" ' +
     APCstate +
     '><span class="custChkBox"></span></label></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Live Database Mode<input type="checkbox" id="chkbox_LDM" onclick="conf_LDM()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Live Database Mode<input type="checkbox" id="chkbox_LDM" data-click="conf_LDM" ' +
     LDMstate +
     '><span class="custChkBox"></span></label></div>';
   o += '<div style="margin: 1em"></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">New Phrases Go First<input type="checkbox" id="chkbox_NPGF" onclick="conf_NPGF()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">New Phrases Go First<input type="checkbox" id="chkbox_NPGF" data-click="conf_NPGF" ' +
     NPGFstate +
     '><span class="custChkBox"></span></label></div>';
   o += '<div style="margin: 1em"></div>';
   o +=
     '<div class="dbOptionsBox" style="border: 1px solid var(--border-accent) !important;">';
   o +=
-    '<span class="optionTableLabel">Phrases on DB page</span><input id="dbPageItemsBox" onchange="conf_DPI()" type="text" value="' +
+    '<span class="optionTableLabel">Phrases on DB page</span><input id="dbPageItemsBox" data-change="conf_DPI" type="text" value="' +
     dbPageItems +
     '">';
   o += "</div>";
   o += '<div class="dbOptionsBox">';
   o +=
-    '<span class="optionTableLabel">Scroll DB by lines</span><input id="dbScrollItemsBox" onchange="conf_DSI()" type="text" value="' +
+    '<span class="optionTableLabel">Scroll DB by lines</span><input id="dbScrollItemsBox" data-change="conf_DSI" type="text" value="' +
     dbScrollItems +
     '">';
   o += "</div>";
   o += '<div style="margin: 1em"></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Letter/Word Count<input type="checkbox" id="chkbox_LWC" onclick="conf_LWC()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Letter/Word Count<input type="checkbox" id="chkbox_LWC" data-click="conf_LWC" ' +
     LWCstate +
     '><span class="custChkBox"></span></label></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Word Breakdown<input type="checkbox" id="chkbox_WB" onclick="conf_WB()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Word Breakdown<input type="checkbox" id="chkbox_WB" data-click="conf_WB" ' +
     WBstate +
     '><span class="custChkBox"></span></label></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Compact Breakdown<input type="checkbox" id="chkbox_CB" onclick="conf_CB()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Compact Breakdown<input type="checkbox" id="chkbox_CB" data-click="conf_CB" ' +
     CBstate +
     '><span class="custChkBox"></span></label></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Cipher Chart<input type="checkbox" id="chkbox_CC" onclick="conf_CC()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Cipher Chart<input type="checkbox" id="chkbox_CC" data-click="conf_CC" ' +
     CCstate +
     '><span class="custChkBox"></span></label></div>';
   o += '<div style="margin: 1em"></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Gradient Charts<input type="checkbox" id="chkbox_GC" onclick="conf_GC()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Gradient Charts<input type="checkbox" id="chkbox_GC" data-click="conf_GC" ' +
     GCstate +
     '><span class="custChkBox"></span></label></div>';
   o +=
-    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Switch Ciphers (CSV)<input type="checkbox" id="chkbox_SWC" onclick="conf_SWC()" ' +
+    '<div class="optionElement"><label class="chkLabel ciphCheckboxLabel2">Switch Ciphers (CSV)<input type="checkbox" id="chkbox_SWC" data-click="conf_SWC" ' +
     SWCstate +
     '><span class="custChkBox"></span></label></div>';
   o += '<div style="margin: 1em"></div>';
@@ -828,17 +821,17 @@ function create_NumCalc() {
   o += '<table class="optionElementTable"><tbody>';
   o += "<tr><td colspan=3><span>Number Calculation</span></td></tr>";
   o +=
-    '<tr><td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_fullNumCalc" onclick="conf_NumCalc(1)" ' +
+    '<tr><td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_fullNumCalc" data-click="conf_NumCalc" data-args="[1]" ' +
     fullNumCalcState +
     '><span class="custChkBox"></span></label>';
   o += '<br><span class="optionTableLabel">Full</span></td>';
   o +=
-    '<td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_redNumCalc" onclick="conf_NumCalc(2)" ' +
+    '<td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_redNumCalc" data-click="conf_NumCalc" data-args="[2]" ' +
     redNumCalcState +
     '><span class="custChkBox"></span></label>';
   o += '<br><span class="optionTableLabel">Reduced</span></td>';
   o +=
-    '<td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_offNumCalc" onclick="conf_NumCalc(0)" ' +
+    '<td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_offNumCalc" data-click="conf_NumCalc" data-args="[0]" ' +
     offNumCalcState +
     '><span class="custChkBox"></span></label>';
   o += '<br><span class="optionTableLabel">Off</span></td></tr>';
@@ -882,17 +875,17 @@ function create_GemCalc() {
     '<table class="optionElementTable" style="margin: 0em auto 1em auto; width: 210px;"><tbody>';
   o += "<tr><td colspan=3><span>Gematria Calculation</span></td></tr>";
   o +=
-    '<tr><td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_subGemCalc" onclick="conf_GemCalc(&quot;sub&quot;)" ' +
+    '<tr><td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_subGemCalc" data-click="conf_GemCalc" data-args="[&quot;sub&quot;]" ' +
     subGemCalcState +
     '><span class="custChkBox"></span></label>';
   o += '<br><span class="optionTableLabel">Regular</span></td>';
   o +=
-    '<td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_multGemCalc" onclick="conf_GemCalc(&quot;mult&quot;)" ' +
+    '<td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_multGemCalc" data-click="conf_GemCalc" data-args="[&quot;mult&quot;]" ' +
     multGemCalcState +
     '><span class="custChkBox"></span></label>';
   o += '<br><span class="optionTableLabel">Multiply</span></td>';
   o +=
-    '<td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_multRevGemCalc" onclick="conf_GemCalc(&quot;multRev&quot;)" ' +
+    '<td><label class="chkLabel" style="display: initial; padding-left: 0;"><input type="checkbox" id="chkbox_multRevGemCalc" data-click="conf_GemCalc" data-args="[&quot;multRev&quot;]" ' +
     multRevGemCalcState +
     '><span class="custChkBox"></span></label>';
   o += '<br><span class="optionTableLabel">Rev. Mult.</span></td></tr>';
@@ -955,7 +948,7 @@ function createExportMenu() {
     '<input id="btn-date-calc-png" class="intBtn" type="button" value="Print Date Durations">'; // print date durations
 
   o +=
-    '<div class="enterAsWordsLimit"><span class="optionTableLabel">Image scale</span><input id="iScaleBox" onchange="conf_iScale()" type="text" value="' +
+    '<div class="enterAsWordsLimit"><span class="optionTableLabel">Image scale</span><input id="iScaleBox" data-change="conf_iScale" type="text" value="' +
     optImageScale.toFixed(1) +
     '"></div>'; // image scale
 
@@ -1021,35 +1014,35 @@ function createFeaturesMenu() {
   o += create_GemCalc(); // Gematria Calculation method
 
   o +=
-    '<input class="intBtn" type="button" value="Date Calculator" onclick="toggleDateCalcMenu()">';
+    '<input class="intBtn" type="button" value="Date Calculator" data-click="toggleDateCalcMenu">';
   o += '<div style="margin: 0.5em;"></div>';
   o +=
-    '<input class="intBtn" type="button" value="Color Controls" onclick="toggleColorControlsMenu()">';
+    '<input class="intBtn" type="button" value="Color Controls" data-click="toggleColorControlsMenu">';
   o += '<div style="margin: 0.5em;"></div>';
   o +=
-    '<input id="edCiphBtn" class="intBtn" type="button" value="Edit Ciphers" onclick="toggleEditCiphersMenu()">';
+    '<input id="edCiphBtn" class="intBtn" type="button" value="Edit Ciphers" data-click="toggleEditCiphersMenu">';
   o += '<div style="margin: 0.5em;"></div>';
   o +=
-    '<input class="intBtn" type="button" value="Encoding" onclick="toggleEncodingMenu()">';
+    '<input class="intBtn" type="button" value="Encoding" data-click="toggleEncodingMenu">';
 
   o +=
     '<hr style="background-color: var(--separator-accent2); height: 1px; border: none; margin: 0.75em;">';
 
   o +=
-    '<input class="intBtn" type="button" value="Find Matches" onclick="updateHistoryTableAutoHlt()">';
+    '<input class="intBtn" type="button" value="Find Matches" data-click="updateHistoryTableAutoHlt">';
   o += '<div style="margin: 0.5em;"></div>';
   o +=
-    '<input class="intBtn" type="button" value="Enter As Words" onclick="phraseBoxKeypress(35)">'; // "End" keystroke
+    '<input class="intBtn" type="button" value="Enter As Words" data-click="phraseBoxKeypress" data-args="[35]">'; // "End" keystroke
   o += create_PL(); // Phrase Limit (End)
   o += '<div style="margin: 0.5em;"></div>';
   o +=
-    '<input id="clearDBqueryBtn" class="intBtn hideValue" type="button" value="Clear DB Query" onclick="clearDatabaseQueryTable()">'; // clear database query
+    '<input id="clearDBqueryBtn" class="intBtn hideValue" type="button" value="Clear DB Query" data-click="clearDatabaseQueryTable">'; // clear database query
   o += '<div style="margin: 0.5em;"></div>';
   o +=
-    '<input id="unloadDBBtn" class="intBtn hideValue" type="button" value="Unload Database" onclick="unloadDatabase()">'; // unload database
+    '<input id="unloadDBBtn" class="intBtn hideValue" type="button" value="Unload Database" data-click="unloadDatabase">'; // unload database
   o += '<div style="margin: 0.5em;"></div>';
   o +=
-    '<input class="intBtn" type="button" value="Clear History" onclick="phraseBoxKeypress(36)">'; // "Home" keystroke
+    '<input class="intBtn" type="button" value="Clear History" data-click="phraseBoxKeypress" data-args="[36]">'; // "Home" keystroke
 
   o += "</div></div>";
   document.getElementById("calcOptionsPanel").innerHTML = o;
@@ -1059,7 +1052,7 @@ function create_PL() {
   var o = "";
   o += '<div class="enterAsWordsLimit">';
   o +=
-    '<span class="optionTableLabel">Word limit:</span><input id="phrLimitBox" onchange="conf_PL()" type="text" value="' +
+    '<span class="optionTableLabel">Word limit:</span><input id="phrLimitBox" data-change="conf_PL" type="text" value="' +
     optPhraseLimit +
     '">';
   o += "</div>";
@@ -1087,7 +1080,7 @@ function toggleColorControlsMenu(redraw = false) {
 
     var o = '<div class="colorControlsBG">';
     o +=
-      '<input class="closeMenuBtn" type="button" value="&#215;" onclick="closeAllOpenedMenus()">';
+      '<input class="closeMenuBtn" type="button" value="&#215;" data-click="closeAllOpenedMenus">';
 
     o += '<table class="ciphToggleContainer"><tbody>';
 
@@ -1111,31 +1104,31 @@ function toggleColorControlsMenu(redraw = false) {
             chkboxColors[i].H +
             '" class="colSlider" id="sliderHue' +
             i +
-            '" oninput="changeCipherColors(&quot;sliderHue' +
+            '" data-input="changeCipherColors" data-args="[&quot;sliderHue' +
             i +
-            "&quot;, &quot;Hue&quot;, " +
+            "&quot;,&quot;Hue&quot;," +
             i +
-            ')"></td>';
+            ']"></td>';
           o +=
             '<td><input type="number" step="1" min="-100" max="100" value="' +
             chkboxColors[i].S +
             '" class="colSlider" id="sliderSaturation' +
             i +
-            '" oninput="changeCipherColors(&quot;sliderSaturation' +
+            '" data-input="changeCipherColors" data-args="[&quot;sliderSaturation' +
             i +
-            "&quot;, &quot;Saturation&quot;, " +
+            "&quot;,&quot;Saturation&quot;," +
             i +
-            ')"></td>';
+            ']"></td>';
           o +=
             '<td><input type="number" step="1" min="-100" max="100" value="' +
             chkboxColors[i].L +
             '" class="colSlider" id="sliderLightness' +
             i +
-            '" oninput="changeCipherColors(&quot;sliderLightness' +
+            '" data-input="changeCipherColors" data-args="[&quot;sliderLightness' +
             i +
-            "&quot;, &quot;Lightness&quot;, " +
+            "&quot;,&quot;Lightness&quot;," +
             i +
-            ')"></td>';
+            ']"></td>';
           o +=
             '<td><input type="text" value="" class="cipherColValueBox" id="cipherHSL' +
             i +
@@ -1161,17 +1154,17 @@ function toggleColorControlsMenu(redraw = false) {
     o +=
       '<td><input type="number" step="2" min="-360" max="360" value="' +
       globColors.H +
-      '" class="colSlider2" id="globalSliderHue" oninput="changeCipherColors(&quot;globalSliderHue&quot;, &quot;Hue&quot;)"></td>';
+      '" class="colSlider2" id="globalSliderHue" data-input="changeCipherColors" data-args="[&quot;globalSliderHue&quot;,&quot;Hue&quot;]"></td>';
     o += '<td class="colLabelSmall">Saturation</td>';
     o +=
       '<td><input type="number" step="1" min="-100" max="100" value="' +
       globColors.S +
-      '" class="colSlider2" id="globalSliderSaturation" oninput="changeCipherColors(&quot;globalSliderSaturation&quot;, &quot;Saturation&quot;)"></td>';
+      '" class="colSlider2" id="globalSliderSaturation" data-input="changeCipherColors" data-args="[&quot;globalSliderSaturation&quot;,&quot;Saturation&quot;]"></td>';
     o += '<td class="colLabelSmall">Lightness</td>';
     o +=
       '<td><input type="number" step="1" min="-100" max="100" value="' +
       globColors.L +
-      '" class="colSlider2" id="globalSliderLightness" oninput="changeCipherColors(&quot;globalSliderLightness&quot;, &quot;Lightness&quot;)"></td>';
+      '" class="colSlider2" id="globalSliderLightness" data-input="changeCipherColors" data-args="[&quot;globalSliderLightness&quot;,&quot;Lightness&quot;]"></td>';
     o += "</tr>";
 
     // interface color controls
@@ -1181,17 +1174,17 @@ function toggleColorControlsMenu(redraw = false) {
     o +=
       '<td><input type="number" step="1" min="0" max="359" value="' +
       interfaceHue +
-      '" class="colSlider2" id="interfaceHueSlider" oninput="updateInterfaceHue()"></td>';
+      '" class="colSlider2" id="interfaceHueSlider" data-input="updateInterfaceHue"></td>';
     o += '<td class="colLabelSmall">Saturation</td>';
     o +=
       '<td><input type="number" step="0.1" min="0" max="10.0" value="' +
       interfaceSat +
-      '" class="colSlider2" id="interfaceSatSlider" oninput="updateInterfaceSat()"></td>';
+      '" class="colSlider2" id="interfaceSatSlider" data-input="updateInterfaceSat"></td>';
     o += '<td class="colLabelSmall">Lightness</td>';
     o +=
       '<td><input type="number" step="0.01" min="0" max="10.0" value="' +
       interfaceLit +
-      '" class="colSlider2" id="interfaceLitSlider" oninput="updateInterfaceLit()"></td>';
+      '" class="colSlider2" id="interfaceLitSlider" data-input="updateInterfaceLit"></td>';
     o += "</tr>";
     // font and outline color controls
     o +=
@@ -1200,17 +1193,17 @@ function toggleColorControlsMenu(redraw = false) {
     o +=
       '<td><input type="number" step="1" min="0" max="359" value="' +
       fontHue +
-      '" class="colSlider2" id="fontHueSlider" oninput="updateFontHue()"></td>';
+      '" class="colSlider2" id="fontHueSlider" data-input="updateFontHue"></td>';
     o += '<td class="colLabelSmall">Saturation</td>';
     o +=
       '<td><input type="number" step="0.01" min="0" max="1.0" value="' +
       fontSat +
-      '" class="colSlider2" id="fontSatSlider" oninput="updateFontSat()"></td>';
+      '" class="colSlider2" id="fontSatSlider" data-input="updateFontSat"></td>';
     o += '<td class="colLabelSmall">Lightness</td>';
     o +=
       '<td><input type="number" step="0.01" min="0" max="10.0" value="' +
       fontLit +
-      '" class="colSlider2" id="fontLitSlider" oninput="updateFontLit()"></td>';
+      '" class="colSlider2" id="fontLitSlider" data-input="updateFontLit"></td>';
     o += "</tr>";
     // font and outline color controls
     o +=
@@ -1219,17 +1212,17 @@ function toggleColorControlsMenu(redraw = false) {
     o +=
       '<td><input type="number" step="1" min="0" max="359" value="' +
       coderainHue +
-      '" class="colSlider2" id="coderainHueSlider" oninput="updateCoderainHue()"></td>';
+      '" class="colSlider2" id="coderainHueSlider" data-input="updateCoderainHue"></td>';
     o += '<td class="colLabelSmall">Saturation</td>';
     o +=
       '<td><input type="number" step="0.01" min="0" max="1.0" value="' +
       coderainSat +
-      '" class="colSlider2" id="coderainSatSlider" oninput="updateCoderainSat()"></td>';
+      '" class="colSlider2" id="coderainSatSlider" data-input="updateCoderainSat"></td>';
     o += '<td class="colLabelSmall">Lightness</td>';
     o +=
       '<td><input type="number" step="0.01" min="0" max="1.0" value="' +
       coderainLit +
-      '" class="colSlider2" id="coderainLitSlider" oninput="updateCoderainLit()"></td>';
+      '" class="colSlider2" id="coderainLitSlider" data-input="updateCoderainLit"></td>';
     o += "</tr></table>";
     // checkboxes, reset button
     chkTPstate = optForceTwoColumnLayout ? " checked" : "";
@@ -1238,15 +1231,15 @@ function toggleColorControlsMenu(redraw = false) {
     o += '<table class="globColCtrlTable">';
     o += "<tr>";
     o +=
-      '<td><label class="chkLabel colLabelSmallEnc">Two Columns<input type="checkbox" id="chkbox_forceTwoColumns" onclick="forceTwoColumnLayout()"' +
+      '<td><label class="chkLabel colLabelSmallEnc">Two Columns<input type="checkbox" id="chkbox_forceTwoColumns" data-click="forceTwoColumnLayout"' +
       chkTPstate +
       '><span class="custChkBox"></span></label></td>';
     o +=
       '<td><label class="chkLabel colLabelSmallEnc">Colored Ciphers<input type="checkbox" id="chkbox_colCiphers"' +
       chkCCstate +
-      ' onclick="toggleColoredCiphers()"><span class="custChkBox"></span></label></td>';
+      ' data-click="toggleColoredCiphers"><span class="custChkBox"></span></label></td>';
     o +=
-      '<td><input id="resetColorsButton" class="intBtn" style="width: auto;" type="button" value="Reset Colors" onclick="resetColorControls()"></td>';
+      '<td><input id="resetColorsButton" class="intBtn" style="width: auto;" type="button" value="Reset Colors" data-click="resetColorControls"></td>';
     o += "</tr></table>";
     o += "</center>";
 

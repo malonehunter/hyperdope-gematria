@@ -1,6 +1,6 @@
 # Cypher Calculator
 
-A gematria cypher calculator with pre-computed instant matching, 209k+ curated word database, and full whitelabel support via `config.js`.
+A gematria cypher calculator with pre-computed instant matching, a 229k-entry curated word database, full whitelabel support via `config.js`, and a strict Content-Security-Policy out of the box.
 
 **[Try it live →](https://cypher.hyperdope.com)**
 
@@ -23,6 +23,11 @@ python3 -m http.server 8000
 
 > **Note:** Must run from a web server (not `file://`) due to browser CORS restrictions. VS Code Live Server extension also works.
 
+> **Hosting:** any static server works (nginx, Apache, Caddy, GitHub Pages). Serve the directory and enable gzip
+> for `.json`/`.js`. The page ships with a strict Content-Security-Policy as a `<meta>` tag — no inline script, no
+> `on*=` handlers; `calc/boot.js` wires everything — and a server can send the same policy as a header. Servers,
+> snippets and the caveats (analytics snippets, bookmarklets) are in [`docs/hosting.md`](docs/hosting.md).
+
 ## Customization
 
 All branding lives in `config.js`. Copy `config.default.js` to `config.js` and edit:
@@ -33,6 +38,8 @@ var CALC_CONFIG = {
   siteTitle: "My Calculator — Gematria",   // browser tab title
   logoColor: "hsl(148, 60%, 45%)",         // green like the code rain
   logoHoverMatrix: true,                   // matrix font hover on logo letters
+  logoWordmark: "",                        // masthead text if not siteName (+ logoDescriptor)
+  parentBrand: null,                       // { url, imgUrl, alt, width, height }: a small mark linking a parent site
   aboutLinks: [
     { text: "My Site", url: "https://example.com" },
   ],
@@ -82,7 +89,9 @@ Append phrases as new lines to `db.txt`. File must start with `CREATE_GEMATRO_DB
 
 ## Features
 
-- 95 ciphers (80 English-applicable + Hebrew, Greek, Arabic, Russian)
+- 97 ciphers (82 English-applicable + Hebrew, Greek, Arabic, Russian)
+- Strict Content-Security-Policy (no inline script): delegated event wiring in `calc/boot.js`; `tools/handlers.py` converts handler syntax both ways
+- Shareable `?q=<phrase>` deep links (the link pauses before Enter)
 - Progressive pre-computed matching (fast lite first paint, full set in the background)
 - Configurable default cipher loadout + Base/Default/All presets
 - Desktop keyboard nav for the results modal (arrows page / minimize)
@@ -102,8 +111,10 @@ Append phrases as new lines to `db.txt`. File must start with `CREATE_GEMATRO_DB
 ├── index.html          # Main page
 ├── config.js           # Your config (gitignored)
 ├── config.default.js   # Template — copy to config.js
-├── db.txt              # 145k word matching database
-├── calc/               # Calculator JS + CSS
+├── db.txt              # 229,943-entry matching database (the source of db.json)
+├── calc/               # Calculator JS + CSS (boot.js = page wiring + the CSP-safe dispatch)
+├── docs/               # hosting.md — servers, gzip, the CSP
+├── tools/              # db generator, handlers.py (syntax converter), ci/e2e.cjs (browser suite)
 ├── theme/              # 10 color themes
 ├── font/               # Matrix, Montserrat, Roboto Mono
 └── res/                # Favicon, logos, assets
